@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Menu+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --burgundy: #6B1E2E;
+    --burgundy-light: #8B2E42;
+    --burgundy-dark: #4A1020;
+    --amber: #F59E0B;
+    --amber-light: #FCD34D;
+    --kitchen-bg: #0D0D0D;
+    --white: #FFFFFF;
+    --black: #111111;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    --success: #10B981;
+    --error: #EF4444;
+    --warning: #F59E0B;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.16);
+    --transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+  html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--gray-50); color: var(--black); }
+  #root { min-height: 100%; }
+
+  /* ───── UTILS ───── */
+  .font-playfair { font-family: 'Playfair Display', serif; }
+  .text-center { text-align: center; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .gap-6 { gap: 24px; }
+  .w-full { width: 100%; }
+  .hidden { display: none !important; }
+
+  /* ───── SCROLLBAR ───── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 99px; }
+
+  /* ───── TOAST ───── */
+  #toast-container {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 12px 20px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; color: white;
+    box-shadow: var(--shadow-lg); pointer-events: none;
+    animation: toastIn 0.3s ease forwards;
+    max-width: 320px;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--error); }
+  .toast.info { background: var(--gray-700); }
+  @keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
+  .toast.out { animation: toastOut 0.3s ease forwards; }
+
+  /* ───── MODAL ───── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-box {
+    background: white; border-radius: var(--radius-lg);
+    padding: 32px; width: 100%; max-width: 420px;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* ───── BUTTONS ───── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 24px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: none; transition: var(--transition); white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--burgundy); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--burgundy-light); }
+  .btn-amber { background: var(--amber); color: var(--black); }
+  .btn-amber:hover:not(:disabled) { background: var(--amber-light); }
+  .btn-ghost { background: transparent; color: var(--gray-600); border: 1px solid var(--gray-200); }
+  .btn-ghost:hover { background: var(--gray-50); }
+  .btn-danger { background: var(--error); color: white; }
+  .btn-danger:hover:not(:disabled) { background: #DC2626; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn-lg { padding: 16px 32px; font-size: 16px; border-radius: var(--radius); }
+  .btn-icon { padding: 8px; border-radius: var(--radius-sm); }
+
+  /* ───── INPUTS ───── */
+  .input {
+    width: 100%; padding: 12px 16px; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm); font-size: 14px; font-family: 'Inter', sans-serif;
+    transition: var(--transition); background: white; color: var(--black);
+  }
+  .input:focus { outline: none; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(107,30,46,0.10); }
+  .input::placeholder { color: var(--gray-400); }
+  label.form-label { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; display: block; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ───── PIN PAD ───── */
+  .pin-pad {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .pin-dots {
+    display: flex; gap: 12px; justify-content: center; margin: 8px 0;
+  }
+  .pin-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid currentColor; transition: var(--transition);
+  }
+  .pin-dot.filled { background: currentColor; }
+  .pin-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    width: 100%; max-width: 240px;
+  }
+  .pin-btn {
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    font-size: 20px; font-weight: 700; border: none; cursor: pointer;
+    transition: var(--transition); display: flex; align-items: center; justify-content: center;
+  }
+  .pin-btn:active { transform: scale(0.92); }
+
+  /* ───── LANDING ───── */
+  .landing {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);
+    padding: 40px 20px;
+  }
+  .landing-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px; font-weight: 800; color: white;
+    letter-spacing: -1px; margin-bottom: 8px;
+  }
+  .landing-logo span { color: var(--amber); }
+  .landing-tagline { color: rgba(255,255,255,0.5); font-size: 15px; margin-bottom: 56px; letter-spacing: 0.5px; }
+  .landing-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 520px; }
+  @media (max-width: 480px) { .landing-cards { grid-template-columns: 1fr; } }
+  .landing-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-lg); padding: 28px 24px;
+    cursor: pointer; transition: var(--transition); text-align: center;
+    backdrop-filter: blur(12px);
+  }
+  .landing-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); border-color: rgba(255,255,255,0.24); }
+  .landing-card-icon { font-size: 32px; margin-bottom: 12px; }
+  .landing-card-title { font-size: 15px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .landing-card-sub { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  /* ───── SUPERADMIN ───── */
+  .sa-layout { display: flex; min-height: 100vh; background: var(--gray-50); }
+  .sa-sidebar {
+    width: 260px; background: var(--burgundy-dark); display: flex; flex-direction: column;
+    padding: 24px 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
+  }
+  .sa-logo { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 800; color: white; padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .sa-logo span { color: var(--amber); }
+  .sa-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .sa-nav-item {
+    padding: 11px 16px; border-radius: var(--radius-sm); cursor: pointer;
+    color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500;
+    transition: var(--transition); display: flex; align-items: center; gap: 10px;
+  }
+  .sa-nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+  .sa-nav-item.active { background: var(--burgundy); color: white; }
+  .sa-nav-item .nav-icon { font-size: 18px; }
+  .sa-content { margin-left: 260px; padding: 32px; min-height: 100vh; }
+  .sa-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .sa-page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--black); }
+
+  /* ───── CARD ───── */
+  .card {
+    background: white; border-radius: var(--radius); padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 2px 12px rgba(0,0,0,0.04);
+    border: 1px solid var(--gray-100);
+  }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--black); margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--gray-500); }
+
+  /* ───── STAT CARDS ───── */
+  .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: white; border-radius: var(--radius); padding: 20px 24px; border: 1px solid var(--gray-100); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 800; color: var(--burgundy); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--gray-500); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; }
+
+  /* ───── TABLE ───── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--gray-100); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--gray-50); }
+  th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--gray-100); }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--gray-50); color: var(--gray-700); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  /* ───── BADGE ───── */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: #D1FAE5; color: #065F46; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+  .badge-amber { background: #FEF3C7; color: #92400E; }
+  .badge-blue { background: #DBEAFE; color: #1E40AF; }
+
+  /* ───── SA LOGIN ───── */
+  .sa-login { min-height: 100vh; background: var(--burgundy-dark); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .sa-login-box { background: white; border-radius: var(--radius-lg); padding: 48px 40px; width: 100%; max-width: 380px; box-shadow: var(--shadow-lg); text-align: center; }
+  .sa-login-logo { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 800; color: var(--burgundy); margin-bottom: 4px; }
+  .sa-login-logo span { color: var(--amber); }
+  .sa-login-role { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 32px; font-weight: 600; }
+
+  /* ───── OWNER ADMIN ───── */
+  .oa-layout { display: flex; min-height: 100vh; background: var(--gray-50); }
+  .oa-sidebar { width: 240px; display: flex; flex-direction: column; padding: 24px 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
+  .oa-content { margin-left: 240px; padding: 32px; min-height: 100vh; }
+  .oa-nav-item { padding: 11px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 500; transition: var(--transition); display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.75); }
+  .oa-nav-item:hover { background: rgba(255,255,255,0.12); color: white; }
+  .oa-nav-item.active { background: rgba(255,255,255,0.2); color: white; }
+
+  /* ───── CUSTOMER MENU ───── */
+  .menu-wrap { min-height: 100vh; background: var(--gray-50); }
+  .menu-hero { padding: 48px 20px 32px; text-align: center; position: relative; overflow: hidden; }
+  .menu-title { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 800; color: white; line-height: 1.1; }
+  .menu-gold-line { width: 60px; height: 2px; background: rgba(255,255,255,0.5); margin: 12px auto 0; border-radius: 99px; }
+  .menu-cats { display: flex; gap: 10px; padding: 16px 20px; overflow-x: auto; position: sticky; top: 0; z-index: 50; background: white; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .menu-cats::-webkit-scrollbar { display: none; }
+  .menu-cat-tab { padding: 8px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); white-space: nowrap; border: 2px solid transparent; background: var(--gray-100); color: var(--gray-600); }
+  .menu-cat-tab.active { color: white; border-color: transparent; }
+  .menu-dishes { padding: 20px 20px 120px; display: flex; flex-direction: column; gap: 16px; max-width: 600px; margin: 0 auto; }
+  .dish-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: flex; }
+  .dish-img { width: 110px; min-width: 110px; height: 110px; object-fit: cover; background: var(--gray-100); }
+  .dish-img-placeholder { width: 110px; min-width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 28px; background: var(--gray-100); }
+  .dish-info { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .dish-name { font-weight: 700; font-size: 15px; color: var(--black); }
+  .dish-desc { font-size: 12px; color: var(--gray-500); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .dish-price { font-size: 16px; font-weight: 800; color: var(--black); margin-top: auto; }
+  .dish-rating { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
+  .dish-stars { color: var(--amber); }
+  .dish-add-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .qty-controls { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: var(--transition); }
+
+  /* ───── CART ───── */
+  .cart-fab {
+    position: fixed; bottom: 80px; right: 20px; width: 56px; height: 56px;
+    border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: var(--shadow-lg); z-index: 200; transition: var(--transition);
+  }
+  .cart-fab .badge-count {
+    position: absolute; top: 0; right: 0; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--error); color: white; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+  .cart-drawer {
+    position: fixed; bottom: 0; left: 0; right: 0; max-height: 80vh;
+    background: white; border-radius: 20px 20px 0 0; z-index: 300;
+    display: flex; flex-direction: column; box-shadow: 0 -8px 48px rgba(0,0,0,0.18);
+    animation: drawerUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes drawerUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .cart-drawer-handle { width: 40px; height: 4px; background: var(--gray-200); border-radius: 99px; margin: 12px auto 0; }
+  .cart-drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); font-size: 16px; font-weight: 700; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 12px 20px; }
+  .cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; font-size: 14px; }
+  .cart-item-price { font-size: 13px; color: var(--gray-500); }
+  .cart-footer { padding: 16px 20px; border-top: 1px solid var(--gray-100); }
+  .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 16px; }
+
+  /* ───── BOTTOM NAV ───── */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--gray-100); display: flex; z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
+  .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px 0; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--gray-400); transition: var(--transition); }
+  .bottom-nav-item.active { color: var(--black); }
+  .bottom-nav-item .nav-icon { font-size: 22px; }
+  .gmaps-btn {
+    position: fixed; bottom: 70px; left: 0; right: 0; z-index: 90;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .gmaps-btn a { pointer-events: all; padding: 10px 20px; background: white; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--gray-700); box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px; text-decoration: none; border: 1px solid var(--gray-200); transition: var(--transition); }
+  .gmaps-btn a:hover { box-shadow: var(--shadow-lg); }
+
+  /* ───── ORDER CONFIRM ───── */
+  .order-confirm {
+    position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 40px 20px; text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+  .order-num-display {
+    font-family: 'Playfair Display', serif; font-size: 96px; font-weight: 800;
+    color: white; line-height: 1; letter-spacing: -4px;
+    text-shadow: 0 4px 32px rgba(0,0,0,0.2);
+  }
+  @keyframes flipNum { 0% { transform: rotateX(-90deg); opacity: 0; } 100% { transform: rotateX(0); opacity: 1; } }
+
+  /* ───── RATING MODAL ───── */
+  .star-rating { display: flex; gap: 6px; justify-content: center; }
+  .star-btn { font-size: 32px; cursor: pointer; transition: var(--transition); background: none; border: none; }
+  .star-btn:hover { transform: scale(1.2); }
+
+  /* ───── KITCHEN ───── */
+  .kitchen-wrap { min-height: 100vh; background: var(--kitchen-bg); color: white; padding-bottom: 40px; }
+  .kitchen-header { background: #1a1a1a; border-bottom: 2px solid #222; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .kitchen-logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 800; }
+  .kitchen-logo span { color: var(--amber); }
+  .kitchen-clock { font-size: 24px; font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .kitchen-orders { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .order-card {
+    background: #1a1a1a; border: 2px solid #2a2a2a; border-radius: var(--radius);
+    padding: 20px; transition: var(--transition);
+    animation: orderSlideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .order-card.new-flash { animation: orderSlideIn 0.4s cubic-bezier(0.34,1.56,0.64,1), amberFlash 1s ease; }
+  @keyframes orderSlideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes amberFlash { 0%,100% { border-color: #2a2a2a; } 30%,70% { border-color: var(--amber); box-shadow: 0 0 24px rgba(245,158,11,0.4); } }
+  .order-num-kitchen { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 800; color: var(--amber); line-height: 1; }
+  .order-time { font-size: 12px; color: #555; margin-top: 2px; }
+  .order-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
+  .order-item:last-of-type { border-bottom: none; }
+  .order-qty { background: var(--amber); color: black; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+  .completed-section { padding: 0 24px; }
+  .completed-header { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #444; padding: 12px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .order-card.done { opacity: 0.35; border-color: #1a1a1a; }
+
+  /* ───── ORDER HISTORY ───── */
+  .history-wrap { padding: 20px; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 120px; }
+  .history-card { background: white; border-radius: var(--radius); padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--gray-100); }
+  .history-order-num { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 800; color: var(--burgundy); }
+
+  /* ───── COLOR PICKER ───── */
+  .color-input { width: 40px; height: 40px; padding: 2px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); cursor: pointer; background: none; }
+
+  /* ───── FILE UPLOAD ───── */
+  .upload-area {
+    border: 2px dashed var(--gray-200); border-radius: var(--radius-sm);
+    padding: 20px; text-align: center; cursor: pointer; transition: var(--transition);
+    background: var(--gray-50);
+  }
+  .upload-area:hover { border-color: var(--burgundy); background: rgba(107,30,46,0.04); }
+
+  /* ───── SPINNER ───── */
+  .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  .spinner-dark { border-color: var(--gray-200); border-top-color: var(--burgundy); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ───── LOCKOUT ───── */
+  .lockout-banner { background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-sm); padding: 12px 16px; color: var(--error); font-size: 13px; font-weight: 500; text-align: center; margin: 12px 0; }
+
+  /* ───── CLOSED SCREEN ───── */
+  .closed-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
+  .closed-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 800; color: white; margin-bottom: 12px; }
+  .closed-sub { color: rgba(255,255,255,0.6); font-size: 16px; }
+
+  /* ───── MOBILE TOPBARS ───── */
+  .sa-mobile-topbar, .oa-mobile-topbar { display: none; }
+
+  /* ───── RESPONSIVE ───── */
+  @media (max-width: 768px) {
+    /* Sidebars: fixed off-screen, slide in when .open is set or style override */
+    .sa-sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      z-index: 300;
+    }
+    .sa-sidebar.open { transform: translateX(0); }
+    .oa-sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      z-index: 300;
+    }
+    /* OwnerDash sets transform via inline style when open */
+    .sa-content, .oa-content { margin-left: 0; padding: 16px; }
+    .sa-mobile-topbar, .oa-mobile-topbar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 250;
+    }
+    .kitchen-orders { grid-template-columns: 1fr; padding: 12px; }
+    .sa-login-box { padding: 32px 24px; }
+    .sa-page-title { font-size: 22px; }
+    .order-num-display { font-size: 64px; }
+    .menu-title { font-size: 32px; }
+    .stat-cards { grid-template-columns: repeat(2, 1fr); }
+    .dishes-grid { grid-template-columns: 1fr; }
+    table { font-size: 13px; }
+    td, th { padding: 10px 10px; }
+  }
+
+  /* ───── TOGGLE ───── */
+  .toggle { position: relative; width: 44px; height: 24px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; border-radius: 24px; background: var(--gray-200); transition: var(--transition); cursor: pointer; }
+  .toggle input:checked + .toggle-track { background: var(--success); }
+  .toggle-thumb { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: white; transition: var(--transition); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(20px); }
+
+  /* dish unavailable overlay */
+  .dish-card.unavailable { opacity: 0.5; pointer-events: none; }
+
+  /* grid layout for dishes in admin */
+  .dishes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .dish-admin-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-100); overflow: hidden; }
+  .dish-admin-img { width: 100%; height: 140px; object-fit: cover; background: var(--gray-100); }
+  .dish-admin-body { padding: 16px; }
+
+  /* reorder buttons */
+  .reorder-btns { display: flex; flex-direction: column; gap: 4px; }
+  .reorder-btn { background: var(--gray-100); border: none; border-radius: 4px; width: 24px; height: 24px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+  .reorder-btn:hover { background: var(--gray-200); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+import { useState, useEffect, useRef, useCallback, useMemo } from 'https://esm.sh/react@18';
+import { createRoot } from 'https://esm.sh/react-dom@18/client';
+import { createElement as h, Fragment } from 'https://esm.sh/react@18';
+
+// ──────────────────────────────────────────────
+// ★  DEVELOPER CONFIG — EDIT BEFORE DEPLOYING  ★
+// ──────────────────────────────────────────────
+const RECOVERY_CODE = 'MENUPLUS-RECOVERY-2025'; // ← change this
+
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+// ── Supabase init ──
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ── Security helpers ──
+async function hashPin(pin) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pin);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function sanitize(str) {
+  if (!str) return '';
+  return String(str).replace(/<[^>]*>/g, '').replace(/[<>'"]/g, '').trim();
+}
+
+// ── Rate limiter ──
+const RATE_KEY = (key) => `menuplus_rate_${key}`;
+const MAX_ATTEMPTS = 5;
+const LOCK_MS = 15 * 60 * 1000;
+
+function getRateState(key) {
+  try {
+    const raw = localStorage.getItem(RATE_KEY(key));
+    if (!raw) return { attempts: 0, lockedUntil: null };
+    return JSON.parse(raw);
+  } catch { return { attempts: 0, lockedUntil: null }; }
+}
+function setRateState(key, state) {
+  localStorage.setItem(RATE_KEY(key), JSON.stringify(state));
+}
+function clearRateState(key) {
+  localStorage.removeItem(RATE_KEY(key));
+}
+function isLockedOut(key) {
+  const s = getRateState(key);
+  if (s.lockedUntil && Date.now() < s.lockedUntil) return s.lockedUntil;
+  if (s.lockedUntil && Date.now() >= s.lockedUntil) {
+    setRateState(key, { attempts: 0, lockedUntil: null });
+  }
+  return false;
+}
+function recordFailedAttempt(key) {
+  const s = getRateState(key);
+  const attempts = (s.attempts || 0) + 1;
+  if (attempts >= MAX_ATTEMPTS) {
+    setRateState(key, { attempts, lockedUntil: Date.now() + LOCK_MS });
+    return true; // locked
+  }
+  setRateState(key, { attempts, lockedUntil: null });
+  return false;
+}
+
+// ── Toast ──
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 350);
+  }, 3000);
+}
+
+// ── Order counter ──
+async function getNextOrderNumber(restaurantId) {
+  const today = todayStr();
+  const { data, error } = await db.rpc('get_next_order_number', {
+    p_restaurant_id: restaurantId,
+    p_date: today,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// ── Audio alert ──
+function playKitchenAlert() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.3, 0.6].forEach(time => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(1, ctx.currentTime + time);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + time + 0.2);
+      osc.start(ctx.currentTime + time);
+      osc.stop(ctx.currentTime + time + 0.2);
+    });
+  } catch (e) { console.warn('Audio alert failed', e); }
+}
+
+// ── Gradient helper ──
+function makeGradient(c1, c2) {
+  return `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
+}
+
+// ── Date helper ──
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// COMPONENTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// ── PIN Pad ──
+function PinPad({ length = 6, onSubmit, color = '#6B1E2E', disabled }) {
+  const [digits, setDigits] = useState('');
+  const add = (d) => {
+    if (disabled) return;
+    if (digits.length < length) {
+      const next = digits + d;
+      setDigits(next);
+      if (next.length === length) {
+        setTimeout(() => { onSubmit(next); setDigits(''); }, 120);
+      }
+    }
+  };
+  const del = () => setDigits(d => d.slice(0, -1));
+
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  const pinBtnStyle = { background: 'rgba(0,0,0,0.05)', color: 'inherit' };
+
+  return h('div', { className: 'pin-pad' },
+    h('div', { className: 'pin-dots', style: { color } },
+      Array.from({ length }, (_, i) =>
+        h('div', { key: i, className: `pin-dot ${i < digits.length ? 'filled' : ''}` })
+      )
+    ),
+    h('div', { className: 'pin-grid' },
+      keys.map((k, i) =>
+        k === ''
+          ? h('div', { key: i })
+          : h('button', {
+              key: i,
+              className: 'pin-btn',
+              style: pinBtnStyle,
+              onClick: k === '⌫' ? del : () => add(k),
+              disabled,
+            }, k)
+      )
+    )
+  );
+}
+
+// ── Lockout Timer ──
+function LockoutBanner({ lockedUntil, onExpire }) {
+  const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    const tick = () => {
+      const left = Math.max(0, lockedUntil - Date.now());
+      setRemaining(left);
+      if (left <= 0) onExpire();
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [lockedUntil]);
+  const mins = Math.floor(remaining / 60000);
+  const secs = Math.floor((remaining % 60000) / 1000);
+  return h('div', { className: 'lockout-banner' },
+    `🔒 Too many wrong attempts. Try again in ${mins}:${secs.toString().padStart(2, '0')}`
+  );
+}
+
+// ── Confirm Dialog ──
+function ConfirmDialog({ message, onConfirm, onCancel }) {
+  return h('div', { className: 'modal-overlay', onClick: onCancel },
+    h('div', { className: 'modal-box', onClick: e => e.stopPropagation() },
+      h('p', { style: { fontSize: 16, fontWeight: 600, marginBottom: 24 } }, message),
+      h('div', { style: { display: 'flex', gap: 12, justifyContent: 'flex-end' } },
+        h('button', { className: 'btn btn-ghost', onClick: onCancel }, 'Cancel'),
+        h('button', { className: 'btn btn-danger', onClick: onConfirm }, 'Confirm'),
+      )
+    )
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SUPER ADMIN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function SuperAdminLogin({ onLogin }) {
+  const rateKey = 'superadmin';
+  const [locked, setLocked] = useState(() => isLockedOut(rateKey));
+  const [mode, setMode] = useState('pin'); // 'pin' | 'recovery' | 'newpin'
+  const [recoveryInput, setRecoveryInput] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [step, setStep] = useState(0); // 0: enter, 1: confirm
+  const [loading, setLoading] = useState(false);
+
+  const handlePin = async (pin) => {
+    if (locked) return;
+    setLoading(true);
+    try {
+      const { data: rows, error } = await db.from('superadmin_config').select('pin_hash').eq('id', 'main').single();
+      if (error || !rows) {
+        // First time setup
+        const hash = await hashPin(pin);
+        await db.from('superadmin_config').upsert({ id: 'main', pin_hash: hash });
+        clearRateState(rateKey);
+        onLogin();
+        return;
+      }
+      const hash = await hashPin(pin);
+      if (hash === rows.pin_hash) {
+        clearRateState(rateKey);
+        onLogin();
+      } else {
+        recordFailedAttempt(rateKey);
+        const l = isLockedOut(rateKey);
+        if (l) setLocked(l);
+        showToast('Wrong PIN', 'error');
+      }
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+
+  const handleRecovery = async () => {
+    if (recoveryInput !== RECOVERY_CODE) { showToast('Invalid recovery code', 'error'); return; }
+    setMode('newpin');
+    setStep(0);
+  };
+
+  const handleNewPin = async (pin) => {
+    if (step === 0) {
+      setNewPin(pin);
+      setStep(1);
+    } else {
+      if (pin !== newPin) { showToast('PINs do not match', 'error'); setStep(0); setNewPin(''); return; }
+      const hash = await hashPin(pin);
+      await db.from('superadmin_config').upsert({ id: 'main', pin_hash: hash });
+      showToast('PIN updated! Please log in.', 'success');
+      setMode('pin'); setStep(0); setNewPin('');
+    }
+  };
+
+  return h('div', { className: 'sa-login' },
+    h('div', { className: 'sa-login-box' },
+      h('div', { className: 'sa-login-logo' }, 'Menu', h('span', null, '+')),
+      h('div', { className: 'sa-login-role' }, 'Super Admin'),
+
+      locked && h(LockoutBanner, { lockedUntil: locked, onExpire: () => setLocked(false) }),
+
+      mode === 'pin' && h(Fragment, null,
+        h(PinPad, { length: 6, onSubmit: handlePin, color: '#6B1E2E', disabled: !!locked || loading }),
+        h('button', { style: { marginTop: 16, background: 'none', border: 'none', color: '#9CA3AF', fontSize: 13, cursor: 'pointer' }, onClick: () => setMode('recovery') }, 'Forgot PIN?'),
+        loading && h('div', { style: { display: 'flex', justifyContent: 'center', marginTop: 12 } }, h('div', { className: 'spinner spinner-dark' })),
+      ),
+
+      mode === 'recovery' && h('div', { style: { textAlign: 'left' } },
+        h('h3', { style: { marginBottom: 16, fontWeight: 700 } }, 'Recovery Code'),
+        h('p', { style: { fontSize: 13, color: '#6B7280', marginBottom: 16 } }, 'Enter the developer recovery code to reset your PIN.'),
+        h('input', { className: 'input', type: 'password', placeholder: 'Recovery code', value: recoveryInput, onChange: e => setRecoveryInput(e.target.value) }),
+        h('div', { style: { display: 'flex', gap: 8, marginTop: 16 } },
+          h('button', { className: 'btn btn-ghost w-full', onClick: () => setMode('pin') }, 'Back'),
+          h('button', { className: 'btn btn-primary w-full', onClick: handleRecovery }, 'Verify'),
+        )
+      ),
+
+      mode === 'newpin' && h('div', null,
+        h('p', { style: { marginBottom: 16, fontWeight: 600 } }, step === 0 ? 'Set new 6-digit PIN' : 'Confirm new PIN'),
+        h(PinPad, { length: 6, onSubmit: handleNewPin, color: '#6B1E2E' }),
+        h('button', { style: { marginTop: 16, background: 'none', border: 'none', color: '#9CA3AF', fontSize: 13, cursor: 'pointer' }, onClick: () => { setMode('pin'); setStep(0); } }, '← Back'),
+      ),
+    )
+  );
+}
+
+function SuperAdminDash({ onLogout }) {
+  const [page, setPage] = useState('dashboard');
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editRestaurant, setEditRestaurant] = useState(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [showDelete, setShowDelete] = useState(null);
+  const [showResetPin, setShowResetPin] = useState(null);
+  const [viewOrders, setViewOrders] = useState(null);
+  const [viewMenu, setViewMenu] = useState(null);
+  const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    // Initial load
+    db.from('restaurants').select('*').then(({ data }) => {
+      setRestaurants(data || []);
+      setLoading(false);
+    });
+    // Realtime subscription
+    const sub = db.channel('restaurants_sa')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'restaurants' }, async () => {
+        const { data } = await db.from('restaurants').select('*');
+        setRestaurants(data || []);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, []);
+
+  const navItems = [
+    { key: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { key: 'restaurants', icon: '🏪', label: 'Restaurants' },
+    { key: 'settings', icon: '⚙️', label: 'Settings' },
+  ];
+
+  const totalActive = restaurants.filter(r => r.active).length;
+  const totalInactive = restaurants.filter(r => !r.active).length;
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  return h('div', { className: 'sa-layout' },
+    h('aside', { className: `sa-sidebar ${sidebarOpen ? 'open' : ''}` },
+      h('div', { className: 'sa-logo' }, 'Menu', h('span', null, '+')),
+      h('nav', { className: 'sa-nav' },
+        navItems.map(n =>
+          h('div', { key: n.key, className: `sa-nav-item ${page === n.key ? 'active' : ''}`, onClick: () => { setPage(n.key); setSidebarOpen(false); } },
+            h('span', { className: 'nav-icon' }, n.icon), n.label
+          )
+        )
+      ),
+      h('div', { style: { padding: '0 12px 24px' } },
+        h('button', { className: 'btn btn-ghost w-full', style: { color: 'rgba(255,255,255,0.6)', borderColor: 'rgba(255,255,255,0.15)' }, onClick: onLogout }, '← Logout')
+      )
+    ),
+
+    // Mobile overlay
+    sidebarOpen && h('div', {
+      style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 199 },
+      onClick: () => setSidebarOpen(false),
+    }),
+
+    h('main', null,
+      // Mobile top bar (hidden on desktop via CSS)
+      h('div', {
+        className: 'sa-mobile-topbar',
+        style: { background: 'var(--burgundy-dark)' },
+      },
+        h('button', { onClick: () => setSidebarOpen(o => !o), style: { background: 'none', border: 'none', color: '#fff', fontSize: 24, cursor: 'pointer', padding: '2px 6px' } }, '☰'),
+        h('div', { style: { fontFamily: 'Playfair Display, serif', fontSize: 20, fontWeight: 800, color: '#fff' } }, 'Menu', h('span', { style: { color: '#F59E0B' } }, '+')),
+        h('div', { style: { width: 40 } }),
+      ),
+      h('div', { className: 'sa-content' },
+      loading && h('div', { className: 'flex items-center justify-center', style: { height: 200 } }, h('div', { className: 'spinner spinner-dark' })),
+
+      !loading && page === 'dashboard' && h('div', null,
+        h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Dashboard')),
+        h('div', { className: 'stat-cards' },
+          h('div', { className: 'stat-card' }, h('div', { className: 'stat-number' }, restaurants.length), h('div', { className: 'stat-label' }, 'Total Restaurants')),
+          h('div', { className: 'stat-card' }, h('div', { className: 'stat-number', style:{color:'#10B981'} }, totalActive), h('div', { className: 'stat-label' }, 'Active')),
+          h('div', { className: 'stat-card' }, h('div', { className: 'stat-number', style:{color:'#EF4444'} }, totalInactive), h('div', { className: 'stat-label' }, 'Inactive')),
+        ),
+        h('div', { className: 'card', style: { marginTop: 0 } },
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 } },
+            h('div', { className: 'card-title' }, 'Recent Restaurants'),
+            h('button', { className: 'btn btn-primary btn-sm', onClick: () => setPage('restaurants') }, 'View All'),
+          ),
+          restaurants.length === 0
+            ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '32px 0' } }, 'No restaurants yet. Create one!')
+            : h('div', { className: 'table-wrap' },
+              h('table', null,
+                h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Owner'), h('th', null, 'Status'), h('th', null, 'Actions'))),
+                h('tbody', null,
+                  restaurants.slice(0, 5).map(r =>
+                    h('tr', { key: r.id },
+                      h('td', null, h('strong', null, r.name)),
+                      h('td', null, r.owner_name),
+                      h('td', null, h('span', { className: `badge ${r.active ? 'badge-green' : 'badge-red'}` }, r.active ? 'Active' : 'Inactive')),
+                      h('td', null,
+                        h('div', { style: { display: 'flex', gap: 6 } },
+                          h('button', { className: 'btn btn-ghost btn-sm', onClick: () => { setEditRestaurant(r); setPage('restaurants'); } }, 'Edit'),
+                          h('button', { className: 'btn btn-ghost btn-sm', onClick: () => setViewOrders(r) }, 'Orders'),
+                        )
+                      ),
+                    )
+                  )
+                )
+              )
+            )
+        )
+      ),
+
+      !loading && page === 'restaurants' && h(SARestaurants, {
+        restaurants,
+        onEdit: setEditRestaurant,
+        editRestaurant,
+        onCloseEdit: () => setEditRestaurant(null),
+        showCreate,
+        onShowCreate: () => setShowCreate(true),
+        onCloseCreate: () => setShowCreate(false),
+        onDelete: setShowDelete,
+        showDelete,
+        onCloseDelete: () => setShowDelete(null),
+        onViewOrders: setViewOrders,
+        viewOrders,
+        onCloseOrders: () => setViewOrders(null),
+        onViewMenu: setViewMenu,
+        viewMenu,
+        onCloseMenu: () => setViewMenu(null),
+        onResetPin: setShowResetPin,
+        showResetPin,
+        onCloseResetPin: () => setShowResetPin(null),
+      }),
+
+      !loading && page === 'settings' && h(SASettings),
+      ) // end sa-content
+    ) // end main
+  );
+}
+
+function SARestaurants({ restaurants, onEdit, editRestaurant, onCloseEdit, showCreate, onShowCreate, onCloseCreate, onDelete, showDelete, onCloseDelete, onViewOrders, viewOrders, onCloseOrders, onViewMenu, viewMenu, onCloseMenu, onResetPin, showResetPin, onCloseResetPin }) {
+  const handleDelete = async (id) => {
+    try {
+      await db.from('restaurants').delete().eq('id', id);
+      showToast('Restaurant deleted', 'success');
+      onCloseDelete();
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+  const handleToggle = async (r) => {
+    await db.from('restaurants').update({ active: !r.active }).eq('id', r.id);
+    showToast(`Restaurant ${!r.active ? 'activated' : 'deactivated'}`, 'info');
+  };
+
+  return h('div', null,
+    h('div', { className: 'sa-topbar' },
+      h('h1', { className: 'sa-page-title font-playfair' }, 'Restaurants'),
+      h('button', { className: 'btn btn-primary', onClick: onShowCreate }, '+ New Restaurant'),
+    ),
+    h('div', { className: 'table-wrap card', style: { padding: 0 } },
+      restaurants.length === 0
+        ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '48px 0' } }, 'No restaurants yet.')
+        : h('table', null,
+          h('thead', null, h('tr', null,
+            h('th', null, 'Restaurant'), h('th', null, 'Owner'), h('th', null, 'Currency'), h('th', null, 'Status'), h('th', null, 'Actions')
+          )),
+          h('tbody', null,
+            restaurants.map(r => h('tr', { key: r.id },
+              h('td', null,
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
+                  h('div', { style: { width: 32, height: 32, borderRadius: 8, background: makeGradient(r.theme_color1 || '#667eea', r.theme_color2 || '#764ba2') } }),
+                  h('strong', null, r.name)
+                )
+              ),
+              h('td', null, r.owner_name),
+              h('td', null, r.currency || 'DZD'),
+              h('td', null, h('span', { className: `badge ${r.active ? 'badge-green' : 'badge-red'}` }, r.active ? 'Active' : 'Inactive')),
+              h('td', null,
+                h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => onEdit(r) }, 'Edit'),
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => handleToggle(r) }, r.active ? 'Deactivate' : 'Activate'),
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => onViewOrders(r) }, 'Orders'),
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => onViewMenu(r) }, 'Menu'),
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => onResetPin(r) }, 'Reset PINs'),
+                  h('button', { className: 'btn btn-danger btn-sm', onClick: () => onDelete(r) }, 'Delete'),
+                )
+              ),
+            ))
+          )
+        )
+    ),
+    showCreate && h(RestaurantForm, { onClose: onCloseCreate }),
+    editRestaurant && h(RestaurantForm, { restaurant: editRestaurant, onClose: onCloseEdit }),
+    showDelete && h(ConfirmDialog, {
+      message: `Delete "${showDelete.name}"? This cannot be undone.`,
+      onConfirm: () => handleDelete(showDelete.id),
+      onCancel: onCloseDelete,
+    }),
+    showResetPin && h(ResetPinModal, { restaurant: showResetPin, onClose: onCloseResetPin }),
+    viewOrders && h(SAOrdersView, { restaurant: viewOrders, onClose: onCloseOrders }),
+    viewMenu && h(SAMenuView, { restaurant: viewMenu, onClose: onCloseMenu }),
+  );
+}
+
+function RestaurantForm({ restaurant, onClose }) {
+  const isEdit = !!restaurant;
+  const [form, setForm] = useState({
+    name: restaurant?.name || '',
+    ownerName: restaurant?.owner_name || '',
+    ownerEmail: restaurant?.owner_email || '',
+    mapsLink: restaurant?.maps_link || '',
+    themeColor1: restaurant?.theme_color1 || '#667eea',
+    themeColor2: restaurant?.theme_color2 || '#764ba2',
+    currency: restaurant?.currency || 'DZD',
+    menuTitle: restaurant?.menu_title || '',
+    ownerPin: '',
+    kitchenPin: '',
+  });
+  const [loading, setLoading] = useState(false);
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleSave = async () => {
+    if (!form.name || !form.ownerName) { showToast('Name and owner required', 'error'); return; }
+    if (!isEdit && (!form.ownerPin || form.ownerPin.length !== 6)) { showToast('6-digit owner PIN required', 'error'); return; }
+    if (!isEdit && (!form.kitchenPin || form.kitchenPin.length !== 4)) { showToast('4-digit kitchen PIN required', 'error'); return; }
+    setLoading(true);
+    try {
+      const data = {
+        name: sanitize(form.name),
+        owner_name: sanitize(form.ownerName),
+        owner_email: sanitize(form.ownerEmail),
+        maps_link: sanitize(form.mapsLink),
+        theme_color1: form.themeColor1,
+        theme_color2: form.themeColor2,
+        currency: sanitize(form.currency),
+        menu_title: sanitize(form.menuTitle) || sanitize(form.name),
+        active: restaurant?.active ?? true,
+      };
+      if (form.ownerPin) data.owner_pin_hash = await hashPin(form.ownerPin);
+      if (form.kitchenPin) data.kitchen_pin_hash = await hashPin(form.kitchenPin);
+      if (isEdit) {
+        await db.from('restaurants').update(data).eq('id', restaurant.id);
+        showToast('Restaurant updated', 'success');
+      } else {
+        await db.from('restaurants').insert(data);
+        showToast('Restaurant created', 'success');
+      }
+      onClose();
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', style: { maxWidth: 540, maxHeight: '90vh', overflowY: 'auto' }, onClick: e => e.stopPropagation() },
+      h('h2', { className: 'font-playfair', style: { fontSize: 24, fontWeight: 700, marginBottom: 24 } }, isEdit ? 'Edit Restaurant' : 'New Restaurant'),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Restaurant Name *'), h('input', { className: 'input', value: form.name, onChange: e => set('name', e.target.value), placeholder: 'e.g. Le Petit Bistro' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Menu Title (shown to customers)'), h('input', { className: 'input', value: form.menuTitle, onChange: e => set('menuTitle', e.target.value), placeholder: 'Defaults to restaurant name' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Owner Name *'), h('input', { className: 'input', value: form.ownerName, onChange: e => set('ownerName', e.target.value), placeholder: 'e.g. Marco Bensalem' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Owner Email (reference)'), h('input', { className: 'input', type: 'email', value: form.ownerEmail, onChange: e => set('ownerEmail', e.target.value), placeholder: 'owner@email.com' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Google Maps Review Link'), h('input', { className: 'input', value: form.mapsLink, onChange: e => set('mapsLink', e.target.value), placeholder: 'https://maps.google.com/...' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Currency Symbol'), h('input', { className: 'input', value: form.currency, onChange: e => set('currency', e.target.value), placeholder: 'DZD' })),
+        h('div', { style: { display: 'flex', gap: 16 } },
+          h('div', { className: 'form-group', style: { flex: 1 } },
+            h('label', { className: 'form-label' }, 'Theme Color 1'),
+            h('input', { type: 'color', className: 'color-input', value: form.themeColor1, onChange: e => set('themeColor1', e.target.value) }),
+          ),
+          h('div', { className: 'form-group', style: { flex: 1 } },
+            h('label', { className: 'form-label' }, 'Theme Color 2'),
+            h('input', { type: 'color', className: 'color-input', value: form.themeColor2, onChange: e => set('themeColor2', e.target.value) }),
+          ),
+          h('div', { style: { flex: 2, borderRadius: 8, background: makeGradient(form.themeColor1, form.themeColor2), minHeight: 48 } }),
+        ),
+        h('div', { className: 'form-group' },
+          h('label', { className: 'form-label' }, isEdit ? 'New Owner PIN (6-digit, leave blank to keep)' : 'Owner PIN (6-digit) *'),
+          h('input', { className: 'input', type: 'password', inputMode: 'numeric', maxLength: 6, value: form.ownerPin, onChange: e => set('ownerPin', e.target.value.replace(/\D/g,'')), placeholder: isEdit ? 'Leave blank = keep current' : '••••••' }),
+        ),
+        h('div', { className: 'form-group' },
+          h('label', { className: 'form-label' }, isEdit ? 'New Kitchen PIN (4-digit, leave blank to keep)' : 'Kitchen PIN (4-digit) *'),
+          h('input', { className: 'input', type: 'password', inputMode: 'numeric', maxLength: 4, value: form.kitchenPin, onChange: e => set('kitchenPin', e.target.value.replace(/\D/g,'')), placeholder: isEdit ? 'Leave blank = keep current' : '••••' }),
+        ),
+      ),
+      h('div', { style: { display: 'flex', gap: 12, marginTop: 28, justifyContent: 'flex-end' } },
+        h('button', { className: 'btn btn-ghost', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'btn btn-primary', onClick: handleSave, disabled: loading },
+          loading ? h('div', { className: 'spinner' }) : (isEdit ? 'Save Changes' : 'Create Restaurant')
+        ),
+      )
+    )
+  );
+}
+
+function ResetPinModal({ restaurant, onClose }) {
+  const [ownerPin, setOwnerPin] = useState('');
+  const [kitchenPin, setKitchenPin] = useState('');
+  const [loading, setLoading] = useState(false);
+  const handleSave = async () => {
+    if (!ownerPin && !kitchenPin) { showToast('Enter at least one PIN to reset', 'error'); return; }
+    if (ownerPin && ownerPin.length !== 6) { showToast('Owner PIN must be 6 digits', 'error'); return; }
+    if (kitchenPin && kitchenPin.length !== 4) { showToast('Kitchen PIN must be 4 digits', 'error'); return; }
+    setLoading(true);
+    try {
+      const updates = {};
+      if (ownerPin) updates.owner_pin_hash = await hashPin(ownerPin);
+      if (kitchenPin) updates.kitchen_pin_hash = await hashPin(kitchenPin);
+      await db.from('restaurants').update(updates).eq('id', restaurant.id);
+      showToast('PIN(s) reset successfully', 'success');
+      onClose();
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', onClick: e => e.stopPropagation() },
+      h('h2', { style: { fontSize: 20, fontWeight: 700, marginBottom: 8 } }, 'Reset PINs'),
+      h('p', { style: { fontSize: 13, color: '#6B7280', marginBottom: 24 } }, `Restaurant: ${restaurant.name}`),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'New Owner PIN (6-digit)'), h('input', { className: 'input', type: 'password', inputMode: 'numeric', maxLength: 6, value: ownerPin, onChange: e => setOwnerPin(e.target.value.replace(/\D/g,'')), placeholder: '••••••' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'New Kitchen PIN (4-digit)'), h('input', { className: 'input', type: 'password', inputMode: 'numeric', maxLength: 4, value: kitchenPin, onChange: e => setKitchenPin(e.target.value.replace(/\D/g,'')), placeholder: '••••' })),
+      ),
+      h('div', { style: { display: 'flex', gap: 12, marginTop: 24, justifyContent: 'flex-end' } },
+        h('button', { className: 'btn btn-ghost', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'btn btn-primary', onClick: handleSave, disabled: loading }, loading ? h('div', { className: 'spinner' }) : 'Reset PINs'),
+      )
+    )
+  );
+}
+
+function SAOrdersView({ restaurant, onClose }) {
+  const [orders, setOrders] = useState([]);
+  useEffect(() => {
+    const today = todayStr();
+    db.from('orders').select('*').eq('restaurant_id', restaurant.id).eq('order_date', today).order('created_at', { ascending: false })
+      .then(({ data }) => setOrders(data || []));
+    const sub = db.channel(`orders_sa_${restaurant.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${restaurant.id}` }, async () => {
+        const { data } = await db.from('orders').select('*').eq('restaurant_id', restaurant.id).eq('order_date', today).order('created_at', { ascending: false });
+        setOrders(data || []);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, [restaurant.id]);
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', style: { maxWidth: 560, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }, onClick: e => e.stopPropagation() },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 } },
+        h('h2', { style: { fontSize: 20, fontWeight: 700 } }, `Orders — ${restaurant.name}`),
+        h('button', { className: 'btn btn-ghost btn-sm', onClick: onClose }, '✕'),
+      ),
+      h('p', { style: { fontSize: 12, color: '#9CA3AF', marginBottom: 16 } }, `Today: ${todayStr()}`),
+      h('div', { style: { overflowY: 'auto', flex: 1 } },
+        orders.length === 0
+          ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '32px 0' } }, 'No orders today.')
+          : orders.map(o => h('div', { key: o.id, className: 'card', style: { marginBottom: 12 } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 } },
+                h('span', { style: { fontFamily: 'Playfair Display, serif', fontSize: 22, fontWeight: 800, color: '#6B1E2E' } }, `#${o.order_number}`),
+                h('span', { className: `badge ${o.status === 'ready' ? 'badge-green' : 'badge-amber'}` }, o.status),
+              ),
+              (o.items || []).map((item, i) => h('div', { key: i, style: { fontSize: 13, color: '#374151', padding: '4px 0' } }, `${item.qty}× ${item.name} — ${restaurant.currency || 'DZD'} ${(item.price * item.qty).toFixed(2)}`)),
+              h('div', { style: { fontWeight: 700, marginTop: 8, borderTop: '1px solid #F3F4F6', paddingTop: 8 } }, `Total: ${restaurant.currency || 'DZD'} ${o.total?.toFixed(2)}`),
+            ))
+      ),
+    )
+  );
+}
+
+function SAMenuView({ restaurant, onClose }) {
+  const [dishes, setDishes] = useState([]);
+  const [cats, setCats]     = useState([]);
+  const [busy, setBusy]     = useState(true);
+
+  useEffect(() => {
+    db.from('categories').select('*').eq('restaurant_id', restaurant.id)
+      .then(({ data }) => { setCats(data || []); setBusy(false); });
+    db.from('dishes').select('*').eq('restaurant_id', restaurant.id)
+      .then(({ data }) => setDishes((data || []).sort((a,b) => (a.display_order||0)-(b.display_order||0))));
+    const sub1 = db.channel(`cats_sa_${restaurant.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories', filter: `restaurant_id=eq.${restaurant.id}` }, async () => {
+        const { data } = await db.from('categories').select('*').eq('restaurant_id', restaurant.id);
+        setCats(data || []);
+      }).subscribe();
+    const sub2 = db.channel(`dishes_sa_${restaurant.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dishes', filter: `restaurant_id=eq.${restaurant.id}` }, async () => {
+        const { data } = await db.from('dishes').select('*').eq('restaurant_id', restaurant.id);
+        setDishes((data || []).sort((a,b) => (a.display_order||0)-(b.display_order||0)));
+      }).subscribe();
+    return () => { db.removeChannel(sub1); db.removeChannel(sub2); };
+  }, [restaurant.id]);
+
+  const catName = id => cats.find(c => c.id === id)?.name || '—';
+
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', style: { maxWidth: 560, maxHeight: '85vh', overflowY: 'auto' }, onClick: e => e.stopPropagation() },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 } },
+        h('h2', { style: { fontSize: 20, fontWeight: 700 } }, `Menu — ${restaurant.name}`),
+        h('button', { className: 'btn btn-ghost btn-sm', onClick: onClose }, '✕'),
+      ),
+      busy
+        ? h('div', { style: { textAlign: 'center', padding: '32px 0' } }, h('div', { className: 'spinner spinner-dark' }))
+        : dishes.length === 0
+          ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '32px 0' } }, 'No dishes yet.')
+          : h('div', { className: 'table-wrap' },
+              h('table', null,
+                h('thead', null, h('tr', null,
+                  h('th', null, 'Dish'), h('th', null, 'Category'), h('th', null, 'Price'), h('th', null, 'Status')
+                )),
+                h('tbody', null,
+                  dishes.map(d => h('tr', { key: d.id },
+                    h('td', null, h('strong', null, d.name)),
+                    h('td', null, catName(d.category_id)),
+                    h('td', null, `${restaurant.currency || 'DZD'} ${(d.price || 0).toFixed(2)}`),
+                    h('td', null, h('span', { className: `badge ${d.available ? 'badge-green' : 'badge-red'}` }, d.available ? 'Available' : 'Hidden')),
+                  ))
+                )
+              )
+            )
+    )
+  );
+}
+
+
+function SASettings() {
+  const [step, setStep] = useState(0); // 0: current, 1: new, 2: confirm
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleCurrentPin = async (pin) => {
+    setLoading(true);
+    const { data: rows } = await db.from('superadmin_config').select('pin_hash').eq('id', 'main').single();
+    const hash = await hashPin(pin);
+    if (hash !== rows?.pin_hash) { showToast('Incorrect current PIN', 'error'); setLoading(false); return; }
+    setCurrentPin(pin);
+    setStep(1);
+    setLoading(false);
+  };
+  const handleNewPin = (pin) => { setNewPin(pin); setStep(2); };
+  const handleConfirmPin = async (pin) => {
+    if (pin !== newPin) { showToast('PINs do not match', 'error'); setStep(1); return; }
+    const hash = await hashPin(pin);
+    await db.from('superadmin_config').upsert({ id: 'main', pin_hash: hash });
+    showToast('PIN updated!', 'success');
+    setStep(0); setCurrentPin(''); setNewPin('');
+  };
+
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Settings')),
+    h('div', { className: 'card', style: { maxWidth: 420 } },
+      h('div', { className: 'card-title', style: { marginBottom: 4 } }, 'Change Super Admin PIN'),
+      h('p', { style: { fontSize: 13, color: '#6B7280', marginBottom: 24 } }, step === 0 ? 'Enter your current PIN to begin.' : step === 1 ? 'Enter your new 6-digit PIN.' : 'Confirm your new PIN.'),
+      step === 0 && h(PinPad, { length: 6, onSubmit: handleCurrentPin, color: '#6B1E2E', disabled: loading }),
+      step === 1 && h(PinPad, { length: 6, onSubmit: handleNewPin, color: '#6B1E2E' }),
+      step === 2 && h(PinPad, { length: 6, onSubmit: handleConfirmPin, color: '#6B1E2E' }),
+    )
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// OWNER ADMIN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function OwnerLogin({ restaurantId, restaurant, onLogin }) {
+  const rateKey = `owner_${restaurantId}`;
+  const [locked, setLocked] = useState(() => isLockedOut(rateKey));
+
+  const handlePin = async (pin) => {
+    if (locked) return;
+    try {
+      const hash = await hashPin(pin);
+      if (hash === restaurant.owner_pin_hash) {
+        clearRateState(rateKey);
+        onLogin();
+      } else {
+        recordFailedAttempt(rateKey);
+        const l = isLockedOut(rateKey);
+        if (l) setLocked(l);
+        showToast('Wrong PIN', 'error');
+      }
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+
+  const grad = makeGradient(restaurant.theme_color1 || '#667eea', restaurant.theme_color2 || '#764ba2');
+  return h('div', { style: { minHeight: '100vh', background: grad, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 } },
+    h('div', { style: { background: 'white', borderRadius: 20, padding: '48px 40px', width: '100%', maxWidth: 380, boxShadow: '0 8px 48px rgba(0,0,0,0.25)', textAlign: 'center' } },
+      h('div', { style: { fontFamily: 'Playfair Display, serif', fontSize: 32, fontWeight: 800, color: '#111' } }, 'Menu', h('span', { style: { color: '#F59E0B' } }, '+')),
+      h('div', { style: { fontSize: 14, fontWeight: 600, color: '#6B7280', marginBottom: 4, marginTop: 4 } }, restaurant.name),
+      h('div', { style: { fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#9CA3AF', marginBottom: 32 } }, 'Restaurant Admin'),
+      locked && h(LockoutBanner, { lockedUntil: locked, onExpire: () => setLocked(false) }),
+      h(PinPad, { length: 6, onSubmit: handlePin, color: restaurant.theme_color1 || '#667eea', disabled: !!locked }),
+      h('p', { style: { fontSize: 12, color: '#9CA3AF', marginTop: 20 } }, 'Forgot PIN? Contact your Super Admin.'),
+    )
+  );
+}
+
+function OwnerDash({ restaurantId, restaurant: initialRestaurant, onLogout }) {
+  const [page, setPage] = useState('menu');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Keep restaurant live so theme changes reflect instantly in the sidebar
+  const [restaurant, setRestaurant] = useState(initialRestaurant);
+  useEffect(() => {
+    const sub = db.channel(`restaurant_${restaurantId}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'restaurants', filter: `id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('restaurants').select('*').eq('id', restaurantId).single();
+        if (data) setRestaurant(data);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, [restaurantId]);
+
+  const g = makeGradient(restaurant.theme_color1 || '#667eea', restaurant.theme_color2 || '#764ba2');
+
+  const navItems = [
+    { key: 'menu',     icon: '🍽️', label: 'Menu' },
+    { key: 'orders',   icon: '📋', label: 'Orders' },
+    { key: 'ratings',  icon: '⭐', label: 'Ratings' },
+    { key: 'theme',    icon: '🎨', label: 'Theme' },
+    { key: 'settings', icon: '⚙️', label: 'Settings' },
+  ];
+
+  const navigate = (key) => { setPage(key); setSidebarOpen(false); };
+
+  const Sidebar = () => h('aside', {
+    className: 'oa-sidebar',
+    style: { background: g, transform: sidebarOpen ? 'translateX(0)' : '' },
+  },
+    h('div', { style: { padding: '24px 24px 20px', borderBottom: '1px solid rgba(255,255,255,0.15)' } },
+      h('div', { style: { fontFamily: 'Playfair Display, serif', fontSize: 22, fontWeight: 800, color: 'white' } },
+        'Menu', h('span', { style: { color: '#FCD34D' } }, '+')
+      ),
+      h('div', { style: { fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 2 } }, restaurant.name),
+    ),
+    h('nav', { style: { flex: 1, padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: 4 } },
+      navItems.map(n =>
+        h('div', { key: n.key, className: `oa-nav-item ${page === n.key ? 'active' : ''}`, onClick: () => navigate(n.key) },
+          h('span', null, n.icon), n.label
+        )
+      )
+    ),
+    h('div', { style: { padding: '0 12px 24px' } },
+      h('button', { className: 'btn btn-ghost w-full', style: { color: 'rgba(255,255,255,0.7)', borderColor: 'rgba(255,255,255,0.2)' }, onClick: onLogout }, '← Logout')
+    )
+  );
+
+  return h('div', { className: 'oa-layout' },
+    h(Sidebar),
+    // Mobile overlay to close sidebar
+    sidebarOpen && h('div', {
+      style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 199 },
+      onClick: () => setSidebarOpen(false),
+    }),
+    h('main', null,
+      // Mobile top bar
+      h('div', {
+        style: {
+          display: 'none', alignItems: 'center', justifyContent: 'space-between',
+          padding: '14px 16px', background: g, position: 'sticky', top: 0, zIndex: 300,
+          // shown via CSS media query override below via inline style trick — we use a class instead
+        },
+        className: 'oa-mobile-topbar',
+      },
+        h('button', { onClick: () => setSidebarOpen(o => !o), style: { background: 'none', border: 'none', color: '#fff', fontSize: 24, cursor: 'pointer', padding: '2px 6px' } }, '☰'),
+        h('div', { style: { fontFamily: 'Playfair Display, serif', fontSize: 20, fontWeight: 800, color: '#fff' } },
+          'Menu', h('span', { style: { color: '#FCD34D' } }, '+')
+        ),
+        h('div', { style: { width: 40 } }),
+      ),
+      h('div', { className: 'oa-content' },
+        page === 'menu'     && h(OAMenuManager, { restaurantId, restaurant }),
+        page === 'orders'   && h(OAOrders,      { restaurantId, restaurant }),
+        page === 'ratings'  && h(OARatings,     { restaurantId, restaurant }),
+        page === 'theme'    && h(OATheme,        { restaurantId, restaurant }),
+        page === 'settings' && h(OASettings,    { restaurantId, restaurant }),
+      )
+    )
+  );
+}
+
+function OAMenuManager({ restaurantId, restaurant }) {
+  const [categories, setCategories] = useState([]);
+  const [dishes, setDishes] = useState([]);
+  const [showCatForm, setShowCatForm] = useState(false);
+  const [editCat, setEditCat] = useState(null);
+  const [showDishForm, setShowDishForm] = useState(false);
+  const [editDish, setEditDish] = useState(null);
+  const [selectedCat, setSelectedCat] = useState('all');
+  const [deleteCat, setDeleteCat] = useState(null);
+  const [deleteDish, setDeleteDish] = useState(null);
+
+  useEffect(() => {
+    db.from('categories').select('*').eq('restaurant_id', restaurantId).then(({ data }) => setCategories((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0))));
+    db.from('dishes').select('*').eq('restaurant_id', restaurantId).then(({ data }) => setDishes((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0))));
+    const sub1 = db.channel(`cats_oa_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('categories').select('*').eq('restaurant_id', restaurantId);
+        setCategories((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0)));
+      }).subscribe();
+    const sub2 = db.channel(`dishes_oa_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dishes', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('dishes').select('*').eq('restaurant_id', restaurantId);
+        setDishes((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0)));
+      }).subscribe();
+    return () => { db.removeChannel(sub1); db.removeChannel(sub2); };
+  }, [restaurantId]);
+
+  const filteredDishes = selectedCat === 'all' ? dishes : dishes.filter(d => d.category_id === selectedCat);
+
+  const deleteCatHandler = async () => {
+    await db.from('categories').delete().eq('id', deleteCat.id);
+    showToast('Category deleted', 'success');
+    setDeleteCat(null);
+  };
+  const deleteDishHandler = async () => {
+    await db.from('dishes').delete().eq('id', deleteDish.id);
+    showToast('Dish deleted', 'success');
+    setDeleteDish(null);
+  };
+  const reorder = async (dish, dir) => {
+    const sorted = [...dishes].sort((a,b) => (a.display_order||0)-(b.display_order||0));
+    const idx = sorted.findIndex(d => d.id === dish.id);
+    const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sorted.length) return;
+    await db.from('dishes').update({ display_order: swapIdx }).eq('id', sorted[idx].id);
+    await db.from('dishes').update({ display_order: idx }).eq('id', sorted[swapIdx].id);
+  };
+  const toggleAvail = async (dish) => {
+    await db.from('dishes').update({ available: !dish.available }).eq('id', dish.id);
+  };
+
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Menu Management')),
+
+    // Categories
+    h('div', { className: 'card', style: { marginBottom: 24 } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 } },
+        h('div', { className: 'card-title' }, 'Categories'),
+        h('button', { className: 'btn btn-primary btn-sm', onClick: () => setShowCatForm(true) }, '+ Category'),
+      ),
+      categories.length === 0
+        ? h('p', { style: { color: '#9CA3AF', fontSize: 14 } }, 'No categories yet.')
+        : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10 } },
+          categories.map(cat =>
+            h('div', { key: cat.id, style: { display: 'flex', alignItems: 'center', gap: 8, background: '#F9FAFB', borderRadius: 8, padding: '8px 14px', border: '1px solid #E5E7EB' } },
+              h('span', { style: { fontSize: 14, fontWeight: 600 } }, cat.name),
+              h('button', { className: 'btn btn-ghost btn-sm', style: { padding: '4px 8px', fontSize: 12 }, onClick: () => setEditCat(cat) }, 'Edit'),
+              h('button', { style: { background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', fontSize: 16 }, onClick: () => setDeleteCat(cat) }, '×'),
+            )
+          )
+        )
+    ),
+
+    // Filter + dishes
+    h('div', { style: { marginBottom: 16 } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 } },
+        h('h2', { style: { fontWeight: 700, fontSize: 18 } }, 'Dishes'),
+        h('button', { className: 'btn btn-primary btn-sm', onClick: () => setShowDishForm(true) }, '+ Dish'),
+      ),
+      h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 } },
+        h('button', { className: `btn btn-sm ${selectedCat === 'all' ? 'btn-primary' : 'btn-ghost'}`, onClick: () => setSelectedCat('all') }, 'All'),
+        categories.map(cat => h('button', { key: cat.id, className: `btn btn-sm ${selectedCat === cat.id ? 'btn-primary' : 'btn-ghost'}`, onClick: () => setSelectedCat(cat.id) }, cat.name)),
+      ),
+    ),
+    filteredDishes.length === 0
+      ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '32px 0' } }, 'No dishes in this category.')
+      : h('div', { className: 'dishes-grid' },
+        filteredDishes.map((dish, idx) =>
+          h('div', { key: dish.id, className: 'dish-admin-card' },
+            dish.photo_url
+              ? h('img', { className: 'dish-admin-img', src: dish.photo_url, alt: dish.name, loading: 'lazy' })
+              : h('div', { className: 'dish-admin-img', style: { display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36 } }, '🍽️'),
+            h('div', { className: 'dish-admin-body' },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 } },
+                h('span', { style: { fontWeight: 700, fontSize: 15 } }, dish.name),
+                h('div', { className: 'reorder-btns' },
+                  h('button', { className: 'reorder-btn', onClick: () => reorder(dish, 'up') }, '▲'),
+                  h('button', { className: 'reorder-btn', onClick: () => reorder(dish, 'down') }, '▼'),
+                ),
+              ),
+              h('p', { style: { fontSize: 12, color: '#6B7280', marginBottom: 8, lineHeight: 1.5 } }, dish.description),
+              h('div', { style: { fontWeight: 800, fontSize: 16, marginBottom: 12 } }, `${restaurant.currency || 'DZD'} ${dish.price?.toFixed(2)}`),
+              h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
+                h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' } },
+                  h('div', { className: 'toggle', style: { cursor: 'pointer' } },
+                    h('input', { type: 'checkbox', checked: !!dish.available, onChange: () => toggleAvail(dish) }),
+                    h('div', { className: 'toggle-track', onClick: () => toggleAvail(dish) }),
+                    h('div', { className: 'toggle-thumb' }),
+                  ),
+                  h('span', { style: { fontSize: 12, color: dish.available ? '#10B981' : '#9CA3AF' } }, dish.available ? 'Available' : 'Hidden')
+                ),
+                h('div', { style: { display: 'flex', gap: 6 } },
+                  h('button', { className: 'btn btn-ghost btn-sm', onClick: () => setEditDish(dish) }, 'Edit'),
+                  h('button', { className: 'btn btn-danger btn-sm', onClick: () => setDeleteDish(dish) }, 'Del'),
+                ),
+              ),
+            ),
+          )
+        )
+      ),
+
+    showCatForm && h(CategoryForm, { restaurantId, onClose: () => setShowCatForm(false) }),
+    editCat && h(CategoryForm, { restaurantId, category: editCat, onClose: () => setEditCat(null) }),
+    showDishForm && h(DishForm, { restaurantId, restaurant, categories, onClose: () => setShowDishForm(false) }),
+    editDish && h(DishForm, { restaurantId, restaurant, categories, dish: editDish, onClose: () => setEditDish(null) }),
+    deleteCat && h(ConfirmDialog, { message: `Delete category "${deleteCat.name}"?`, onConfirm: deleteCatHandler, onCancel: () => setDeleteCat(null) }),
+    deleteDish && h(ConfirmDialog, { message: `Delete dish "${deleteDish.name}"?`, onConfirm: deleteDishHandler, onCancel: () => setDeleteDish(null) }),
+  );
+}
+
+function CategoryForm({ restaurantId, category, onClose }) {
+  const [name, setName] = useState(category?.name || '');
+  const [loading, setLoading] = useState(false);
+  const handleSave = async () => {
+    if (!name.trim()) { showToast('Name required', 'error'); return; }
+    setLoading(true);
+    try {
+      if (category) {
+        await db.from('categories').update({ name: sanitize(name) }).eq('id', category.id);
+      } else {
+        await db.from('categories').insert({ restaurant_id: restaurantId, name: sanitize(name), display_order: Date.now() });
+      }
+      showToast(category ? 'Category updated' : 'Category created', 'success');
+      onClose();
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', onClick: e => e.stopPropagation() },
+      h('h3', { style: { fontWeight: 700, marginBottom: 20 } }, category ? 'Edit Category' : 'New Category'),
+      h('input', { className: 'input', value: name, onChange: e => setName(e.target.value), placeholder: 'Category name', autoFocus: true }),
+      h('div', { style: { display: 'flex', gap: 12, marginTop: 20, justifyContent: 'flex-end' } },
+        h('button', { className: 'btn btn-ghost', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'btn btn-primary', onClick: handleSave, disabled: loading }, loading ? h('div', {className:'spinner'}) : 'Save'),
+      )
+    )
+  );
+}
+
+function DishForm({ restaurantId, restaurant, categories, dish, onClose }) {
+  const [form, setForm] = useState({
+    name: dish?.name || '',
+    description: dish?.description || '',
+    price: dish?.price?.toString() || '',
+    categoryId: dish?.category_id || '',
+    available: dish?.available ?? true,
+  });
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(dish?.photo_url || '');
+  const [loading, setLoading] = useState(false);
+  const fileRef = useRef();
+
+  const set = (k,v) => setForm(f => ({...f,[k]:v}));
+  const handleFile = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.price) { showToast('Name and price required', 'error'); return; }
+    setLoading(true);
+    try {
+      let photo_url = dish?.photo_url || '';
+      if (file) {
+        const path = `restaurants/${restaurantId}/dishes/${Date.now()}_${file.name}`;
+        const { error: upErr } = await db.storage.from('dish-photos').upload(path, file);
+        if (upErr) throw upErr;
+        const { data: urlData } = db.storage.from('dish-photos').getPublicUrl(path);
+        photo_url = urlData.publicUrl;
+      }
+      const data = {
+        name: sanitize(form.name),
+        description: sanitize(form.description),
+        price: parseFloat(form.price) || 0,
+        category_id: form.categoryId || null,
+        available: form.available,
+        photo_url,
+        display_order: dish?.display_order ?? Date.now(),
+        restaurant_id: restaurantId,
+      };
+      if (dish) {
+        await db.from('dishes').update(data).eq('id', dish.id);
+      } else {
+        await db.from('dishes').insert(data);
+      }
+      showToast(dish ? 'Dish updated' : 'Dish created', 'success');
+      onClose();
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', style: { maxWidth: 500, maxHeight: '90vh', overflowY: 'auto' }, onClick: e => e.stopPropagation() },
+      h('h3', { style: { fontWeight: 700, marginBottom: 20, fontFamily: 'Playfair Display, serif', fontSize: 22 } }, dish ? 'Edit Dish' : 'New Dish'),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Name *'), h('input', { className: 'input', value: form.name, onChange: e => set('name', e.target.value), placeholder: 'Dish name' })),
+        h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Description'), h('textarea', { className: 'input', rows: 3, value: form.description, onChange: e => set('description', e.target.value), placeholder: 'Brief description...' })),
+        h('div', { style: { display: 'flex', gap: 12 } },
+          h('div', { className: 'form-group', style: { flex: 1 } }, h('label', { className: 'form-label' }, 'Price *'), h('input', { className: 'input', type: 'number', step: '0.01', value: form.price, onChange: e => set('price', e.target.value), placeholder: '0.00' })),
+          h('div', { className: 'form-group', style: { flex: 1 } },
+            h('label', { className: 'form-label' }, 'Category'),
+            h('select', { className: 'input', value: form.categoryId, onChange: e => set('categoryId', e.target.value) },
+              h('option', { value: '' }, 'None'),
+              categories.map(c => h('option', { key: c.id, value: c.id }, c.name)),
+            )
+          ),
+        ),
+        h('div', { className: 'form-group' },
+          h('label', { className: 'form-label' }, 'Photo'),
+          preview && h('img', { src: preview, alt: 'preview', style: { width: '100%', height: 160, objectFit: 'cover', borderRadius: 8, marginBottom: 8 } }),
+          h('div', { className: 'upload-area', onClick: () => fileRef.current.click() },
+            h('span', { style: { fontSize: 24 } }, '📷'),
+            h('p', { style: { fontSize: 13, color: '#6B7280', marginTop: 6 } }, 'Click to upload photo'),
+          ),
+          h('input', { type: 'file', accept: 'image/*', ref: fileRef, style: { display: 'none' }, onChange: handleFile }),
+        ),
+        h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' } },
+          h('div', { className: 'toggle' },
+            h('input', { type: 'checkbox', checked: form.available, onChange: () => set('available', !form.available) }),
+            h('div', { className: 'toggle-track' }),
+            h('div', { className: 'toggle-thumb' }),
+          ),
+          h('span', { style: { fontSize: 14, fontWeight: 500 } }, 'Available to customers'),
+        ),
+      ),
+      h('div', { style: { display: 'flex', gap: 12, marginTop: 24, justifyContent: 'flex-end' } },
+        h('button', { className: 'btn btn-ghost', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'btn btn-primary', onClick: handleSave, disabled: loading }, loading ? h('div', {className:'spinner'}) : (dish ? 'Save Changes' : 'Add Dish')),
+      )
+    )
+  );
+}
+
+function OAOrders({ restaurantId, restaurant }) {
+  const [orders, setOrders] = useState([]);
+  useEffect(() => {
+    const today = todayStr();
+    db.from('orders').select('*').eq('restaurant_id', restaurantId).eq('order_date', today).order('created_at', { ascending: false })
+      .then(({ data }) => setOrders(data || []));
+    const sub = db.channel(`orders_oa_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('orders').select('*').eq('restaurant_id', restaurantId).eq('order_date', today).order('created_at', { ascending: false });
+        setOrders(data || []);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, [restaurantId]);
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, "Today's Orders")),
+    orders.length === 0
+      ? h('div', { className: 'card', style: { textAlign: 'center', padding: '48px 24px', color: '#9CA3AF' } }, 'No orders today yet.')
+      : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+        orders.map(o => h('div', { key: o.id, className: 'card' },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 } },
+            h('span', { style: { fontFamily: 'Playfair Display, serif', fontSize: 24, fontWeight: 800, color: restaurant.theme_color1 || '#667eea' } }, `#${o.order_number}`),
+            h('span', { className: `badge ${o.status === 'ready' ? 'badge-green' : 'badge-amber'}` }, o.status),
+          ),
+          (o.items || []).map((item, i) => h('div', { key: i, style: { fontSize: 14, padding: '4px 0', color: '#374151' } }, `${item.qty}× ${item.name}`)),
+          h('div', { style: { fontWeight: 700, marginTop: 10, borderTop: '1px solid #F3F4F6', paddingTop: 10 } }, `Total: ${restaurant.currency || 'DZD'} ${o.total?.toFixed(2)}`),
+        ))
+      )
+  );
+}
+
+function OARatings({ restaurantId, restaurant }) {
+  const [dishes, setDishes] = useState([]);
+  const [ratings, setRatings] = useState({});
+  useEffect(() => {
+    db.from('dishes').select('*').eq('restaurant_id', restaurantId).then(({ data }) => setDishes(data || []));
+    db.from('ratings').select('*').eq('restaurant_id', restaurantId).then(({ data }) => {
+      const r = {};
+      (data || []).forEach(d => r[d.dish_id] = d);
+      setRatings(r);
+    });
+    const sub1 = db.channel(`dishes_rat_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dishes', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('dishes').select('*').eq('restaurant_id', restaurantId);
+        setDishes(data || []);
+      }).subscribe();
+    const sub2 = db.channel(`ratings_rat_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ratings', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('ratings').select('*').eq('restaurant_id', restaurantId);
+        const r = {}; (data || []).forEach(d => r[d.dish_id] = d); setRatings(r);
+      }).subscribe();
+    return () => { db.removeChannel(sub1); db.removeChannel(sub2); };
+  }, [restaurantId]);
+  const stars = (avg) => '★'.repeat(Math.round(avg || 0)) + '☆'.repeat(5 - Math.round(avg || 0));
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Dish Ratings')),
+    h('div', { className: 'table-wrap card', style: { padding: 0 } },
+      h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Dish'), h('th', null, 'Rating'), h('th', null, 'Total Reviews'))),
+        h('tbody', null,
+          dishes.map(dish => {
+            const r = ratings[dish.id] || {};
+            const avg = r.count ? (r.total_stars / r.count) : 0;
+            return h('tr', { key: dish.id },
+              h('td', null, h('strong', null, dish.name)),
+              h('td', null, h('span', { style: { color: '#F59E0B', letterSpacing: 2 } }, stars(avg)), ' ', avg ? avg.toFixed(1) : '—'),
+              h('td', null, r.count || 0),
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+function OATheme({ restaurantId, restaurant }) {
+  const [c1, setC1] = useState(restaurant.theme_color1 || '#667eea');
+  const [c2, setC2] = useState(restaurant.theme_color2 || '#764ba2');
+  const [loading, setLoading] = useState(false);
+  const [menuTitle, setMenuTitle] = useState(restaurant.menu_title || restaurant.name || '');
+  const handleSave = async () => {
+    setLoading(true);
+    await db.from('restaurants').update({ theme_color1: c1, theme_color2: c2, menu_title: sanitize(menuTitle) }).eq('id', restaurantId);
+    showToast('Theme saved!', 'success');
+    setLoading(false);
+  };
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Theme & Branding')),
+    h('div', { className: 'card', style: { maxWidth: 480 } },
+      h('div', { style: { borderRadius: 16, height: 100, background: makeGradient(c1, c2), marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+        h('span', { style: { fontFamily: 'Playfair Display, serif', fontSize: 28, fontWeight: 800, color: 'white', textShadow: '0 2px 8px rgba(0,0,0,0.25)' } }, menuTitle || 'Menu+'),
+      ),
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+        h('div', { className: 'form-group' },
+          h('label', { className: 'form-label' }, 'Menu Title (shown to customers)'),
+          h('input', { className: 'input', value: menuTitle, onChange: e => setMenuTitle(e.target.value), placeholder: 'e.g. Chez Marco' }),
+        ),
+        h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } },
+          h('div', { className: 'form-group', style: { flex: 1 } },
+            h('label', { className: 'form-label' }, 'Primary Color'),
+            h('input', { type: 'color', className: 'color-input', value: c1, onChange: e => setC1(e.target.value) }),
+          ),
+          h('div', { className: 'form-group', style: { flex: 1 } },
+            h('label', { className: 'form-label' }, 'Secondary Color'),
+            h('input', { type: 'color', className: 'color-input', value: c2, onChange: e => setC2(e.target.value) }),
+          ),
+        ),
+        h('button', { className: 'btn btn-primary', onClick: handleSave, disabled: loading }, loading ? h('div',{className:'spinner'}) : 'Save Theme'),
+      )
+    )
+  );
+}
+
+function OASettings({ restaurantId, restaurant }) {
+  const [mapsLink, setMapsLink] = useState(restaurant.maps_link || '');
+  const [currency, setCurrency] = useState(restaurant.currency || 'DZD');
+  const [step, setStep] = useState(0);
+  const [newKitchenPin, setNewKitchenPin] = useState('');
+  const [pinStep, setPinStep] = useState(0); // for owner pin change: 0=current, 1=new, 2=confirm
+  const [newOwnerPin, setNewOwnerPin] = useState('');
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  const saveSettings = async () => {
+    setSavingSettings(true);
+    await db.from('restaurants').update({ maps_link: sanitize(mapsLink), currency: sanitize(currency) }).eq('id', restaurantId);
+    showToast('Settings saved!', 'success');
+    setSavingSettings(false);
+  };
+
+  const handleOwnerPinCurrent = async (pin) => {
+    const hash = await hashPin(pin);
+    if (hash !== restaurant.owner_pin_hash) { showToast('Wrong current PIN', 'error'); return; }
+    setPinStep(1);
+  };
+  const handleOwnerPinNew = (pin) => { setNewOwnerPin(pin); setPinStep(2); };
+  const handleOwnerPinConfirm = async (pin) => {
+    if (pin !== newOwnerPin) { showToast('PINs do not match', 'error'); setPinStep(1); return; }
+    const hash = await hashPin(pin);
+    await db.from('restaurants').update({ owner_pin_hash: hash }).eq('id', restaurantId);
+    showToast('Owner PIN updated!', 'success');
+    setPinStep(0); setNewOwnerPin('');
+  };
+
+  const handleKitchenPin = async (pin) => {
+    if (step === 0) { setNewKitchenPin(pin); setStep(1); }
+    else {
+      if (pin !== newKitchenPin) { showToast('PINs do not match', 'error'); setStep(0); return; }
+      const hash = await hashPin(pin);
+      await db.from('restaurants').update({ kitchen_pin_hash: hash }).eq('id', restaurantId);
+      showToast('Kitchen PIN updated!', 'success');
+      setStep(0); setNewKitchenPin('');
+    }
+  };
+
+  return h('div', null,
+    h('div', { className: 'sa-topbar' }, h('h1', { className: 'sa-page-title font-playfair' }, 'Settings')),
+    h('div', { style: { display: 'grid', gap: 20, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' } },
+
+      h('div', { className: 'card' },
+        h('div', { className: 'card-title', style: { marginBottom: 16 } }, 'General'),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+          h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Google Maps Link'), h('input', { className: 'input', value: mapsLink, onChange: e => setMapsLink(e.target.value) })),
+          h('div', { className: 'form-group' }, h('label', { className: 'form-label' }, 'Currency'), h('input', { className: 'input', value: currency, onChange: e => setCurrency(e.target.value), maxLength: 10 })),
+          h('button', { className: 'btn btn-primary', onClick: saveSettings, disabled: savingSettings }, 'Save'),
+        )
+      ),
+
+      h('div', { className: 'card' },
+        h('div', { className: 'card-title', style: { marginBottom: 4 } }, 'Change My PIN'),
+        h('p', { style: { fontSize: 13, color: '#6B7280', marginBottom: 16 } }, pinStep === 0 ? 'Enter current PIN' : pinStep === 1 ? 'Enter new PIN' : 'Confirm new PIN'),
+        pinStep === 0 && h(PinPad, { length: 6, onSubmit: handleOwnerPinCurrent, color: restaurant.theme_color1 || '#667eea' }),
+        pinStep === 1 && h(PinPad, { length: 6, onSubmit: handleOwnerPinNew, color: restaurant.theme_color1 || '#667eea' }),
+        pinStep === 2 && h(PinPad, { length: 6, onSubmit: handleOwnerPinConfirm, color: restaurant.theme_color1 || '#667eea' }),
+      ),
+
+      h('div', { className: 'card' },
+        h('div', { className: 'card-title', style: { marginBottom: 4 } }, 'Kitchen PIN'),
+        h('p', { style: { fontSize: 13, color: '#6B7280', marginBottom: 16 } }, step === 0 ? 'Set new kitchen 4-digit PIN' : 'Confirm kitchen PIN'),
+        h(PinPad, { length: 4, onSubmit: handleKitchenPin, color: restaurant.theme_color1 || '#667eea' }),
+      ),
+    )
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CUSTOMER MENU
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function CustomerMenu({ restaurantId }) {
+  const [restaurant, setRestaurant] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [dishes, setDishes] = useState([]);
+  const [ratings, setRatings] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [selectedCat, setSelectedCat] = useState('all');
+  const [cart, setCart] = useState({}); // { dishId: qty }
+  const [cartOpen, setCartOpen] = useState(false);
+  const [tab, setTab] = useState('menu');
+  const [orderConfirm, setOrderConfirm] = useState(null);
+  const [ratingModal, setRatingModal] = useState(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  useEffect(() => {
+    db.from('restaurants').select('*').eq('id', restaurantId).single().then(({ data }) => {
+      setRestaurant(data || null);
+      setLoading(false);
+    });
+    const sub = db.channel(`restaurant_cm_${restaurantId}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'restaurants', filter: `id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('restaurants').select('*').eq('id', restaurantId).single();
+        setRestaurant(data || null);
+      }).subscribe();
+    return () => db.removeChannel(sub);
+  }, [restaurantId]);
+  useEffect(() => {
+    db.from('categories').select('*').eq('restaurant_id', restaurantId).then(({ data }) => setCategories((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0))));
+    db.from('dishes').select('*').eq('restaurant_id', restaurantId).then(({ data }) => setDishes((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0))));
+    db.from('ratings').select('*').eq('restaurant_id', restaurantId).then(({ data }) => {
+      const r = {}; (data||[]).forEach(d => r[d.dish_id] = d); setRatings(r);
+    });
+    const sub1 = db.channel(`cats_cm_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('categories').select('*').eq('restaurant_id', restaurantId);
+        setCategories((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0)));
+      }).subscribe();
+    const sub2 = db.channel(`dishes_cm_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dishes', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('dishes').select('*').eq('restaurant_id', restaurantId);
+        setDishes((data||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0)));
+      }).subscribe();
+    const sub3 = db.channel(`ratings_cm_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ratings', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('ratings').select('*').eq('restaurant_id', restaurantId);
+        const r = {}; (data||[]).forEach(d => r[d.dish_id] = d); setRatings(r);
+      }).subscribe();
+    return () => { db.removeChannel(sub1); db.removeChannel(sub2); db.removeChannel(sub3); };
+  }, [restaurantId]);
+
+  const availableDishes = dishes.filter(d => d.available);
+  const filteredDishes = selectedCat === 'all' ? availableDishes : availableDishes.filter(d => d.category_id === selectedCat);
+  const cartItems = Object.entries(cart).map(([id, qty]) => ({ ...dishes.find(d => d.id === id), qty })).filter(d => d.id);
+  const cartTotal = cartItems.reduce((s, d) => s + d.price * d.qty, 0);
+  const cartCount = Object.values(cart).reduce((s, v) => s + v, 0);
+  const currency = restaurant?.currency || 'DZD';
+
+  const addToCart = (id) => setCart(c => ({ ...c, [id]: (c[id] || 0) + 1 }));
+  const removeFromCart = (id) => setCart(c => { const n = {...c}; if (n[id] > 1) n[id]--; else delete n[id]; return n; });
+
+  const placeOrder = async () => {
+    if (cartItems.length === 0) return;
+    setPlacingOrder(true);
+    try {
+      const orderNumber = await getNextOrderNumber(restaurantId);
+      const today = todayStr();
+      const orderData = {
+        restaurant_id: restaurantId,
+        order_number: orderNumber,
+        order_date: today,
+        items: cartItems.map(d => ({ name: d.name, qty: d.qty, price: d.price })),
+        total: cartTotal,
+        status: 'pending',
+      };
+      await db.from('orders').insert(orderData);
+      // Save to localStorage
+      const histKey = `menuplus_history_${restaurantId}`;
+      const hist = JSON.parse(localStorage.getItem(histKey) || '[]');
+      hist.unshift({ ...orderData, createdAt: new Date().toISOString() });
+      localStorage.setItem(histKey, JSON.stringify(hist.slice(0, 50)));
+      setCart({});
+      setCartOpen(false);
+      setOrderConfirm({ orderNumber, items: cartItems, total: cartTotal });
+    } catch(e) { showToast('Order failed: ' + e.message, 'error'); }
+    setPlacingOrder(false);
+  };
+
+  if (loading) return h('div', { style: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f9fafb' } }, h('div', { className: 'spinner spinner-dark' }));
+
+  if (!restaurant) return h('div', { style: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, textAlign: 'center' } }, h('p', { style: { color: '#6B7280', fontSize: 18 } }, 'Restaurant not found.'));
+
+  const grad = makeGradient(restaurant?.theme_color1 || '#667eea', restaurant?.theme_color2 || '#764ba2');
+
+  if (!restaurant.active) return h('div', { className: 'closed-screen', style: { background: grad } },
+    h('div', { style: { fontSize: 64, marginBottom: 20 } }, '🌙'),
+    h('div', { className: 'closed-title' }, restaurant.menu_title || restaurant.name),
+    h('div', { className: 'closed-sub' }, 'We are currently closed. Please come back later.'),
+  );
+
+  if (orderConfirm) return h(OrderConfirm, { orderConfirm, restaurant, grad, onDone: () => { setOrderConfirm(null); setTab('history'); } });
+
+  return h('div', { className: 'menu-wrap' },
+    tab === 'menu' && h(Fragment, null,
+      h('div', { className: 'menu-hero', style: { background: grad } },
+        h('div', { className: 'menu-title' }, restaurant.menu_title || restaurant.name),
+        h('div', { className: 'menu-gold-line' }),
+      ),
+      h('div', { className: 'menu-cats' },
+        h('button', { className: `menu-cat-tab ${selectedCat === 'all' ? 'active' : ''}`, style: selectedCat === 'all' ? { background: restaurant.theme_color1, color: 'white' } : {}, onClick: () => setSelectedCat('all') }, 'All'),
+        categories.map(cat => h('button', {
+          key: cat.id,
+          className: `menu-cat-tab ${selectedCat === cat.id ? 'active' : ''}`,
+          style: selectedCat === cat.id ? { background: restaurant.theme_color1, color: 'white' } : {},
+          onClick: () => setSelectedCat(cat.id),
+        }, cat.name)),
+      ),
+      h('div', { className: 'menu-dishes' },
+        filteredDishes.length === 0
+          ? h('p', { style: { color: '#9CA3AF', textAlign: 'center', padding: '48px 0' } }, 'Nothing here yet.')
+          : filteredDishes.map(dish => h(DishCard, {
+              key: dish.id,
+              dish,
+              currency,
+              rating: ratings[dish.id],
+              qty: cart[dish.id] || 0,
+              onAdd: () => addToCart(dish.id),
+              onRemove: () => removeFromCart(dish.id),
+              onRate: () => setRatingModal(dish),
+              themeColor: restaurant.theme_color1,
+            }))
+      ),
+      cartCount > 0 && h('button', { className: 'cart-fab', style: { background: grad }, onClick: () => setCartOpen(true) },
+        '🛒',
+        h('div', { className: 'badge-count' }, cartCount),
+      ),
+    ),
+
+    tab === 'history' && h('div', { style: { paddingTop: 20 } }, h(OrderHistory, { restaurantId, restaurant })),
+
+    cartOpen && h('div', { className: 'modal-overlay', style: { alignItems: 'flex-end', padding: 0 }, onClick: () => setCartOpen(false) },
+      h('div', { className: 'cart-drawer', onClick: e => e.stopPropagation() },
+        h('div', { className: 'cart-drawer-handle' }),
+        h('div', { className: 'cart-drawer-header' }, `Your Order (${cartCount} items)`),
+        h('div', { className: 'cart-items' },
+          cartItems.map(item => h('div', { key: item.id, className: 'cart-item' },
+            h('div', { className: 'cart-item-info' },
+              h('div', { className: 'cart-item-name' }, item.name),
+              h('div', { className: 'cart-item-price' }, `${item.qty} × ${currency} ${item.price?.toFixed(2)}`),
+            ),
+            h('div', { className: 'qty-controls' },
+              h('button', { className: 'qty-btn', style: { background: '#F3F4F6', color: '#111' }, onClick: () => removeFromCart(item.id) }, '−'),
+              h('span', { style: { fontWeight: 700, minWidth: 20, textAlign: 'center' } }, item.qty),
+              h('button', { className: 'qty-btn', style: { background: restaurant.theme_color1, color: 'white' }, onClick: () => addToCart(item.id) }, '+'),
+            ),
+            h('div', { style: { fontWeight: 700, minWidth: 70, textAlign: 'right' } }, `${currency} ${(item.price * item.qty).toFixed(2)}`),
+          ))
+        ),
+        h('div', { className: 'cart-footer' },
+          h('div', { className: 'cart-total' }, h('span', null, 'Total'), h('span', null, `${currency} ${cartTotal.toFixed(2)}`)),
+          h('button', { className: 'btn btn-lg w-full', style: { background: grad, color: 'white' }, onClick: placeOrder, disabled: placingOrder },
+            placingOrder ? h('div', { className: 'spinner' }) : 'Place Order'
+          ),
+        ),
+      )
+    ),
+
+    ratingModal && h(RatingModal, { dish: ratingModal, restaurantId, onClose: () => setRatingModal(null), themeColor: restaurant.theme_color1 }),
+
+    restaurant.maps_link && h('div', { className: 'gmaps-btn', style: { bottom: tab === 'menu' ? 72 : 72 } },
+      h('a', { href: restaurant.maps_link, target: '_blank', rel: 'noopener noreferrer' }, '⭐ Rate us on Google Maps'),
+    ),
+
+    h('div', { className: 'bottom-nav' },
+      h('div', { className: `bottom-nav-item ${tab === 'menu' ? 'active' : ''}`, onClick: () => setTab('menu') }, h('span', { className: 'nav-icon' }, '🍽️'), 'Menu'),
+      cartCount > 0 && h('div', { className: `bottom-nav-item ${cartOpen ? 'active' : ''}`, onClick: () => setCartOpen(true), style: { position: 'relative' } },
+        h('span', { className: 'nav-icon' }, '🛒'),
+        'Cart',
+        h('span', { style: { position: 'absolute', top: 6, right: 20, background: '#EF4444', color: 'white', borderRadius: '50%', width: 16, height: 16, fontSize: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 } }, cartCount),
+      ),
+      h('div', { className: `bottom-nav-item ${tab === 'history' ? 'active' : ''}`, onClick: () => setTab('history') }, h('span', { className: 'nav-icon' }, '📋'), 'Orders'),
+    ),
+  );
+}
+
+function DishCard({ dish, currency, rating, qty, onAdd, onRemove, onRate, themeColor }) {
+  const avg = rating?.count ? (rating.total_stars / rating.count) : 0;
+  const stars = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  return h('div', { className: 'dish-card' },
+    dish.photo_url
+      ? h('img', { className: 'dish-img', src: dish.photo_url, alt: dish.name, loading: 'lazy' })
+      : h('div', { className: 'dish-img-placeholder' }, '🍽️'),
+    h('div', { className: 'dish-info' },
+      h('div', { className: 'dish-name' }, dish.name),
+      dish.description && h('div', { className: 'dish-desc' }, dish.description),
+      h('div', { className: 'dish-rating', onClick: onRate, style: { cursor: 'pointer' } },
+        h('span', { className: 'dish-stars', style: { fontSize: 13 } }, stars(avg)),
+        rating?.count ? h('span', null, `${avg.toFixed(1)} (${rating.count})`) : h('span', null, 'Rate'),
+      ),
+      h('div', { className: 'dish-add-row' },
+        h('div', { className: 'dish-price' }, `${currency} ${dish.price?.toFixed(2)}`),
+        qty === 0
+          ? h('button', { className: 'btn btn-sm', style: { background: themeColor, color: 'white', borderRadius: 99 }, onClick: onAdd }, '+ Add')
+          : h('div', { className: 'qty-controls' },
+              h('button', { className: 'qty-btn', style: { background: '#F3F4F6', color: '#111' }, onClick: onRemove }, '−'),
+              h('span', { style: { fontWeight: 700, fontSize: 16, minWidth: 24, textAlign: 'center' } }, qty),
+              h('button', { className: 'qty-btn', style: { background: themeColor, color: 'white' }, onClick: onAdd }, '+'),
+            )
+      ),
+    ),
+  );
+}
+
+function OrderConfirm({ orderConfirm, restaurant, grad, onDone }) {
+  const [displayNum, setDisplayNum] = useState(0);
+  const target = orderConfirm.orderNumber;
+
+  useEffect(() => {
+    let current = 0;
+    const step = () => {
+      current++;
+      if (current >= target) { setDisplayNum(target); return; }
+      setDisplayNum(current);
+      setTimeout(step, current < target - 5 ? 50 : 120);
+    };
+    setTimeout(step, 300);
+    const timeout = setTimeout(onDone, 5000);
+    return () => clearTimeout(timeout);
+  }, [target]);
+
+  return h('div', { className: 'order-confirm', style: { background: grad } },
+    h('div', { style: { color: 'rgba(255,255,255,0.7)', fontSize: 14, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', marginBottom: 24 } }, 'Your Order'),
+    h('div', { className: 'order-num-display' }, `#${displayNum}`),
+    h('div', { style: { color: 'rgba(255,255,255,0.85)', fontSize: 18, marginTop: 24, maxWidth: 280, lineHeight: 1.5 } }, 'Show this number to collect your order'),
+    h('div', { style: { marginTop: 32, color: 'rgba(255,255,255,0.5)', fontSize: 14 } }, `${restaurant.currency || 'DZD'} ${orderConfirm.total?.toFixed(2)}`),
+    h('button', { className: 'btn', style: { marginTop: 40, background: 'rgba(255,255,255,0.2)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }, onClick: onDone }, 'View Order History'),
+  );
+}
+
+function OrderHistory({ restaurantId, restaurant }) {
+  const histKey = `menuplus_history_${restaurantId}`;
+  const [history] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(histKey) || '[]'); } catch { return []; }
+  });
+  return h('div', { className: 'history-wrap' },
+    h('p', { style: { fontSize: 12, color: '#9CA3AF', textAlign: 'center', marginBottom: 8 } }, 'Your order history is saved on this device only'),
+    history.length === 0
+      ? h('div', { style: { textAlign: 'center', padding: '48px 0', color: '#9CA3AF' } }, h('div', { style: { fontSize: 48, marginBottom: 12 } }, '🍽️'), h('p', null, 'No orders yet'))
+      : history.map((o, i) => h('div', { key: i, className: 'history-card' },
+          h('div', { className: 'history-order-num' }, `#${o.order_number || o.orderNumber}`),
+          h('div', { style: { fontSize: 12, color: '#9CA3AF', marginBottom: 10 } }, o.createdAt ? new Date(o.createdAt).toLocaleString() : ''),
+          (o.items || []).map((item, j) => h('div', { key: j, style: { fontSize: 14, color: '#374151' } }, `${item.qty}× ${item.name}`)),
+          h('div', { style: { fontWeight: 700, marginTop: 10 } }, `${restaurant.currency || 'DZD'} ${o.total?.toFixed(2)}`),
+        ))
+  );
+}
+
+function RatingModal({ dish, restaurantId, onClose, themeColor }) {
+  const ratedKey = `menuplus_rated_${restaurantId}_${dish.id}`;
+  const alreadyRated = !!localStorage.getItem(ratedKey);
+  const [hover, setHover] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleRate = async (stars) => {
+    if (alreadyRated) { showToast('You already rated this dish', 'info'); onClose(); return; }
+    try {
+      // Fetch current rating then upsert atomically
+      const { data: existing } = await db.from('ratings').select('total_stars, count').eq('restaurant_id', restaurantId).eq('dish_id', dish.id).single();
+      const prev = existing || { total_stars: 0, count: 0 };
+      await db.from('ratings').upsert({
+        restaurant_id: restaurantId,
+        dish_id: dish.id,
+        total_stars: (prev.total_stars || 0) + stars,
+        count: (prev.count || 0) + 1,
+      }, { onConflict: 'restaurant_id,dish_id' });
+      localStorage.setItem(ratedKey, '1');
+      setSubmitted(true);
+      setTimeout(onClose, 1200);
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  };
+
+  return h('div', { className: 'modal-overlay', onClick: onClose },
+    h('div', { className: 'modal-box', style: { textAlign: 'center' }, onClick: e => e.stopPropagation() },
+      submitted
+        ? h('div', null, h('div', { style: { fontSize: 48, marginBottom: 12 } }, '🌟'), h('p', { style: { fontWeight: 700, fontSize: 18 } }, 'Thank you!'))
+        : h('div', null,
+            h('h3', { style: { fontFamily: 'Playfair Display, serif', fontSize: 22, fontWeight: 700, marginBottom: 6 } }, dish.name),
+            h('p', { style: { color: '#6B7280', fontSize: 14, marginBottom: 24 } }, alreadyRated ? 'You already rated this dish.' : 'How was this dish?'),
+            !alreadyRated && h('div', { className: 'star-rating' },
+              [1,2,3,4,5].map(n => h('button', {
+                key: n, className: 'star-btn',
+                style: { color: n <= hover ? '#F59E0B' : '#D1D5DB' },
+                onMouseEnter: () => setHover(n),
+                onMouseLeave: () => setHover(0),
+                onClick: () => handleRate(n),
+              }, '★'))
+            ),
+            h('button', { className: 'btn btn-ghost w-full', style: { marginTop: 20 }, onClick: onClose }, 'Close'),
+          )
+    )
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// KITCHEN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function KitchenLogin({ restaurantId, restaurant, onLogin }) {
+  const rateKey = `kitchen_${restaurantId}`;
+  const [locked, setLocked] = useState(() => isLockedOut(rateKey));
+
+  const handlePin = async (pin) => {
+    if (locked) return;
+    const hash = await hashPin(pin);
+    if (hash === restaurant.kitchen_pin_hash) {
+      clearRateState(rateKey);
+      onLogin();
+    } else {
+      recordFailedAttempt(rateKey);
+      const lockVal = isLockedOut(rateKey);
+      if (lockVal) setLocked(lockVal);
+      showToast('Wrong PIN', 'error');
+    }
+  };
+
+  return h('div', { style: { minHeight: '100vh', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 } },
+    h('div', { style: { background: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: 20, padding: '48px 40px', width: '100%', maxWidth: 360, textAlign: 'center' } },
+      h('div', { style: { fontFamily: 'Playfair Display, serif', fontSize: 28, fontWeight: 800, color: 'white', marginBottom: 4 } }, 'Menu', h('span', { style: { color: '#F59E0B' } }, '+')),
+      h('div', { style: { fontSize: 14, color: '#555', marginBottom: 4 } }, restaurant.name),
+      h('div', { style: { fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#444', marginBottom: 32 } }, 'Kitchen Display'),
+      locked && h(LockoutBanner, { lockedUntil: locked, onExpire: () => setLocked(false) }),
+      h('div', { style: { filter: locked ? 'blur(2px) opacity(0.4)' : 'none' } },
+        h(PinPad, { length: 4, onSubmit: handlePin, color: '#F59E0B', disabled: !!locked }),
+      ),
+      h('p', { style: { fontSize: 12, color: '#444', marginTop: 20 } }, 'Forgot PIN? Contact your restaurant manager.'),
+    )
+  );
+}
+
+function KitchenDisplay({ restaurantId, restaurant, onLogout }) {
+  const [orders, setOrders] = useState([]);
+  const [newIds, setNewIds] = useState(new Set());
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [clock, setClock] = useState('');
+  const prevOrderIds = useRef(new Set());
+
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      setClock(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const today = todayStr();
+    // Initial load
+    db.from('orders').select('*').eq('restaurant_id', restaurantId).eq('order_date', today).order('created_at', { ascending: false })
+      .then(({ data }) => {
+        const newOrders = data || [];
+        prevOrderIds.current = new Set(newOrders.map(o => o.id));
+        setOrders(newOrders);
+      });
+    // Realtime subscription
+    const sub = db.channel(`orders_kd_${restaurantId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${restaurantId}` }, async () => {
+        const { data } = await db.from('orders').select('*').eq('restaurant_id', restaurantId).eq('order_date', today).order('created_at', { ascending: false });
+        const newOrders = data || [];
+        const currentIds = new Set(newOrders.map(o => o.id));
+        const addedIds = new Set();
+        currentIds.forEach(id => { if (!prevOrderIds.current.has(id)) addedIds.add(id); });
+        if (addedIds.size > 0 && prevOrderIds.current.size > 0) {
+          playKitchenAlert();
+          setNewIds(addedIds);
+          setTimeout(() => setNewIds(new Set()), 3000);
+        }
+        prevOrderIds.current = currentIds;
+        setOrders(newOrders);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, [restaurantId]);
+
+  const markReady = async (order) => {
+    await db.from('orders').update({ status: 'ready' }).eq('id', order.id);
+  };
+
+  const pending = orders.filter(o => o.status === 'pending');
+  const completed = orders.filter(o => o.status === 'ready');
+
+  return h('div', { className: 'kitchen-wrap' },
+    h('header', { className: 'kitchen-header' },
+      h('div', null,
+        h('div', { className: 'kitchen-logo' }, 'Menu', h('span', null, '+')),
+        h('div', { style: { fontSize: 13, color: '#555', marginTop: 2 } }, restaurant.name),
+      ),
+      h('div', { style: { textAlign: 'center' } },
+        h('div', { className: 'kitchen-clock' }, clock),
+        h('div', { style: { fontSize: 12, color: '#444', marginTop: 2 } }, new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })),
+      ),
+      h('button', { className: 'btn btn-ghost', style: { color: '#555', borderColor: '#333' }, onClick: onLogout }, 'Logout'),
+    ),
+
+    pending.length === 0
+      ? h('div', { style: { padding: 40, textAlign: 'center', color: '#333' } },
+          h('div', { style: { fontSize: 48, marginBottom: 12 } }, '✓'),
+          h('p', { style: { fontSize: 18, fontWeight: 600 } }, 'All caught up!')
+        )
+      : h('div', { className: 'kitchen-orders' },
+          pending.map(order => h('div', { key: order.id, className: `order-card ${newIds.has(order.id) ? 'new-flash' : ''}` },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 } },
+              h('div', null,
+                h('div', { className: 'order-num-kitchen' }, `#${order.order_number}`),
+                h('div', { className: 'order-time' }, order.created_at ? new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''),
+              ),
+              h('span', { className: 'badge badge-amber' }, 'Pending'),
+            ),
+            h('div', { style: { margin: '12px 0' } },
+              (order.items || []).map((item, i) => h('div', { key: i, className: 'order-item' },
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
+                  h('div', { className: 'order-qty' }, item.qty),
+                  h('span', { style: { fontSize: 15, fontWeight: 600 } }, item.name),
+                ),
+              ))
+            ),
+            h('button', { className: 'btn btn-success w-full btn-lg', onClick: () => markReady(order) }, '✓ Mark as Ready'),
+          ))
+        ),
+
+    completed.length > 0 && h('div', { className: 'completed-section' },
+      h('div', { className: 'completed-header', onClick: () => setShowCompleted(s => !s) },
+        h('span', null, showCompleted ? '▾' : '▸'),
+        `Completed (${completed.length})`,
+      ),
+      showCompleted && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 } },
+        completed.map(order => h('div', { key: order.id, className: 'order-card done' },
+          h('div', { className: 'order-num-kitchen', style: { fontSize: 28 } }, `#${order.order_number}`),
+          h('div', { className: 'order-time' }, 'Ready'),
+        ))
+      ),
+    ),
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LANDING
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function Landing({ onNavigate }) {
+  const [mode, setMode] = useState(null); // 'owner' | 'customer' | 'kitchen'
+  const [restaurantId, setRestaurantId] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const goToRestaurant = async (role) => {
+    if (!restaurantId.trim()) { showToast('Enter a Restaurant ID', 'error'); return; }
+    setLoading(true);
+    try {
+      const { data, error } = await db.from('restaurants').select('id').eq('id', restaurantId.trim()).single();
+      if (error || !data) { showToast('Restaurant not found', 'error'); setLoading(false); return; }
+      if (role === 'owner') window.location.hash = `/admin/${restaurantId.trim()}`;
+      else if (role === 'customer') window.location.hash = `/menu/${restaurantId.trim()}`;
+      else if (role === 'kitchen') window.location.hash = `/kitchen/${restaurantId.trim()}`;
+    } catch(e) { showToast('Error: ' + e.message, 'error'); }
+    setLoading(false);
+  };
+
+  return h('div', { className: 'landing' },
+    h('div', { className: 'landing-logo' }, 'Menu', h('span', null, '+')),
+    h('p', { className: 'landing-tagline' }, 'Restaurant Menu Platform'),
+
+    !mode
+      ? h('div', { className: 'landing-cards' },
+          h('div', { className: 'landing-card', onClick: () => window.location.hash = '/superadmin' },
+            h('div', { className: 'landing-card-icon' }, '👑'),
+            h('div', { className: 'landing-card-title' }, 'Super Admin'),
+            h('div', { className: 'landing-card-sub' }, 'Platform management'),
+          ),
+          h('div', { className: 'landing-card', onClick: () => setMode('owner') },
+            h('div', { className: 'landing-card-icon' }, '🏪'),
+            h('div', { className: 'landing-card-title' }, 'Restaurant Admin'),
+            h('div', { className: 'landing-card-sub' }, 'Manage your restaurant'),
+          ),
+          h('div', { className: 'landing-card', onClick: () => setMode('customer') },
+            h('div', { className: 'landing-card-icon' }, '🍽️'),
+            h('div', { className: 'landing-card-title' }, 'Customer Menu'),
+            h('div', { className: 'landing-card-sub' }, 'Browse & order'),
+          ),
+          h('div', { className: 'landing-card', onClick: () => setMode('kitchen') },
+            h('div', { className: 'landing-card-icon' }, '👨‍🍳'),
+            h('div', { className: 'landing-card-title' }, 'Kitchen Display'),
+            h('div', { className: 'landing-card-sub' }, 'Live order board'),
+          ),
+        )
+      : h('div', { style: { background: 'rgba(255,255,255,0.06)', borderRadius: 20, padding: 32, width: '100%', maxWidth: 360, border: '1px solid rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)' } },
+          h('p', { style: { color: 'rgba(255,255,255,0.6)', fontSize: 13, marginBottom: 12 } }, 'Enter Restaurant ID'),
+          h('input', {
+            className: 'input', value: restaurantId,
+            onChange: e => setRestaurantId(e.target.value),
+            placeholder: 'e.g. abc123xyz',
+            style: { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: 'white' },
+            onKeyDown: e => e.key === 'Enter' && goToRestaurant(mode),
+            autoFocus: true,
+          }),
+          h('div', { style: { display: 'flex', gap: 10, marginTop: 14 } },
+            h('button', { className: 'btn btn-ghost w-full', style: { color: 'rgba(255,255,255,0.6)', borderColor: 'rgba(255,255,255,0.15)' }, onClick: () => setMode(null) }, 'Back'),
+            h('button', { className: 'btn btn-amber w-full', onClick: () => goToRestaurant(mode), disabled: loading }, loading ? h('div', {className:'spinner spinner-dark'}) : 'Continue →'),
+          ),
+          h('p', { style: { color: 'rgba(255,255,255,0.3)', fontSize: 11, marginTop: 12, textAlign: 'center' } }, 'Or share a direct link like menu.app/#/menu/restaurantID'),
+        ),
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ROUTER / APP ROOT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function parseHash() {
+  const raw = window.location.hash.replace('#', '').replace(/^\//, '');
+  const parts = raw.split('/');
+  return { route: parts[0] || '', id: parts[1] || '' };
+}
+
+function App() {
+  const [parsed, setParsed] = useState(() => parseHash());
+  const [saLoggedIn, setSaLoggedIn] = useState(false);
+  const [ownerLoggedIn, setOwnerLoggedIn] = useState({});
+  const [kitchenLoggedIn, setKitchenLoggedIn] = useState({});
+  const [restaurant, setRestaurant] = useState(null);
+  const [loadingRestaurant, setLoadingRestaurant] = useState(false);
+
+  useEffect(() => {
+    const onChange = () => setParsed(parseHash());
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+
+  // Supabase uses anon key — no auth call needed
+
+  // Load restaurant when needed
+  useEffect(() => {
+    const needsRestaurant = ['admin', 'menu', 'kitchen'].includes(parsed.route);
+    if (!needsRestaurant || !parsed.id) { setRestaurant(null); return; }
+    setLoadingRestaurant(true);
+    db.from('restaurants').select('*').eq('id', parsed.id).single().then(({ data }) => {
+      setRestaurant(data || null);
+      setLoadingRestaurant(false);
+    });
+    const sub = db.channel(`restaurant_app_${parsed.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'restaurants', filter: `id=eq.${parsed.id}` }, async () => {
+        const { data } = await db.from('restaurants').select('*').eq('id', parsed.id).single();
+        setRestaurant(data || null);
+      })
+      .subscribe();
+    return () => db.removeChannel(sub);
+  }, [parsed.route, parsed.id]);
+
+  const { route, id } = parsed;
+
+  if (loadingRestaurant) return h('div', { style: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h('div', { className: 'spinner spinner-dark' }));
+
+  // Super Admin
+  if (route === 'superadmin') {
+    if (!saLoggedIn) return h(SuperAdminLogin, { onLogin: () => setSaLoggedIn(true) });
+    return h(SuperAdminDash, { onLogout: () => { setSaLoggedIn(false); window.location.hash = '/'; } });
+  }
+
+  // Owner Admin
+  if (route === 'admin' && id) {
+    if (!restaurant) return h('div', { style: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h('p', { style: { color: '#6B7280', fontSize: 18 } }, 'Restaurant not found'));
+    if (!ownerLoggedIn[id]) return h(OwnerLogin, { restaurantId: id, restaurant, onLogin: () => setOwnerLoggedIn(p => ({...p, [id]: true})) });
+    return h(OwnerDash, { restaurantId: id, restaurant, onLogout: () => { setOwnerLoggedIn(p => ({...p, [id]: false})); window.location.hash = '/'; } });
+  }
+
+  // Customer Menu
+  if (route === 'menu' && id) return h(CustomerMenu, { restaurantId: id });
+
+  // Kitchen
+  if (route === 'kitchen' && id) {
+    if (!restaurant) return h('div', { style: { minHeight: '100vh', background: '#0D0D0D', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h('p', { style: { color: '#555', fontSize: 18 } }, 'Restaurant not found'));
+    if (!kitchenLoggedIn[id]) return h(KitchenLogin, { restaurantId: id, restaurant, onLogin: () => setKitchenLoggedIn(p => ({...p, [id]: true})) });
+    return h(KitchenDisplay, { restaurantId: id, restaurant, onLogout: () => { setKitchenLoggedIn(p => ({...p, [id]: false})); window.location.hash = '/'; } });
+  }
+
+  // Landing
+  return h(Landing, { onNavigate: (route) => window.location.hash = route });
+}
+
+// Mount
+const root = createRoot(document.getElementById('root'));
+root.render(h(App));
+</script>
+</body>
+</html>
